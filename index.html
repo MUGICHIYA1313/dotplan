@@ -722,6 +722,8 @@ html,body{background:var(--bg)}
 .dial{background:var(--card);box-shadow:var(--sh),0 0 0 1px rgba(0,0,0,.03)}
 .dc{background:var(--bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
 .dial .tk.on{stroke:var(--blue)}
+.meta .urg{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+.qhint,.nlhint{color:var(--muted)}
 .askbar button.pri{background:var(--yel);color:var(--ink)}
 .toast button{color:var(--yel);text-decoration:none}
 .swbg.right.armed{background:var(--blue);color:#fff}
@@ -809,6 +811,53 @@ button{transition:transform .25s var(--out),background-color .2s,color .2s,box-s
 .fab .ic{transition:transform .3s var(--out)}
 .more .ic{transition:transform .25s var(--out)}
 .trow.shift{transition:transform .25s var(--out)}
+
+/* v7.1 予定がある人・時間に色を塗る。空いている＝白（空白） */
+.pdot.free::before{background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}
+.pdot.free{color:var(--ink)}
+.pdot.busy::before{background:var(--yel);box-shadow:none}
+.pdot.busy{color:var(--ink)}
+.lg.free{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lg.busy{background:var(--yel);box-shadow:none}
+.ft{background:var(--card);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ft b{background:var(--yel)}
+.fr.out .ft b{background:var(--yel)}
+.fr.out .fn{color:var(--muted)}
+
+/* =========================================================
+   v7.2：色は1色だけ（テーマカラー）。予定・いま・作業中・選択を全部その色で
+   予定あり＝その色で塗る、作業中＝黒で塗る、空いてる＝白
+   ========================================================= */
+:root{--yel:rgb(var(--acc));--yel-t:rgba(var(--acc),.9);--yel-w:rgba(var(--acc),.16);--on-acc:#fff}
+.mini.blue,.sw[aria-checked="true"],.wk.sel.today .d,.cc.sel.today .n,.swbg.right.armed,.swbg.left.armed{color:var(--on-acc)}
+.mini.blue{background:var(--blue)}
+.pdot.busy::before{background:var(--blue)}
+.pdot.busy{color:var(--on-acc)}
+.pdot.focus::before{background:var(--ink)}
+.pdot.focus{color:#fff}
+.pdot.focus::after{border-color:rgba(21,21,21,.45)}
+.pdot.faded::before{background:rgba(21,21,21,.06);box-shadow:inset 0 0 0 2px rgba(21,21,21,.5)}
+.pdot.faded{color:var(--ink)}
+.lg.busy{background:var(--blue)}
+.lg.focus{background:var(--ink)}
+.ft b,.fr.out .ft b,.hev,.flg i.bar{background:var(--blue)}
+.fband,.flg i.b{box-shadow:inset 0 0 0 1.5px var(--ink);background:rgba(0,0,0,.04)}
+.hnow{background:var(--card);box-shadow:0 0 0 3px var(--blue)}
+.mk-k{background:var(--blue)}
+.mk-b{background:transparent;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.mk-p{background:var(--ink)}
+.tag{background:var(--blue-w);color:var(--ink)}
+.tag.b{background:rgba(0,0,0,.06);color:var(--ink)}
+.row.cur{background:linear-gradient(90deg,rgba(var(--acc),.14),rgba(var(--acc),0) 70%)}
+.empty .dots i:first-child{background:var(--blue-t)}
+.empty .dots i:last-child{background:#C9CBD3}
+.askbar button.pri{background:var(--blue);color:var(--on-acc)}
+.toast button{color:rgb(var(--acc));filter:brightness(1.35)}
+.save[data-hold]::before{background:var(--blue)}
+.save[data-hold].holding{color:var(--on-acc)}
+.chk .c::before{background:var(--blue)}
+.chk svg{stroke:var(--on-acc)}
+.dial .tk.on{stroke:var(--blue)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -1010,7 +1059,7 @@ function pop(el, from = .7) {
 function arrive(el) {
   if (!el) return;
   anim(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: QUINT });
-  anim(el, [{ backgroundColor: 'rgba(255,210,31,.45)' }, { backgroundColor: 'rgba(255,210,31,0)' }], { duration: 900, delay: 200, easing: 'ease-out' });
+  anim(el, [{ backgroundColor: `rgba(${getComputedStyle(document.documentElement).getPropertyValue('--acc')},.22)` }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 900, delay: 200, easing: 'ease-out' });
   el.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' });
 }
 /* 完了したとき：青と黄の2つの点（DOTPLANのロゴ）がはじける */
@@ -1139,7 +1188,7 @@ function eventRow(e, dimPast, mark) {
     <span class="rb"><span class="rt">${esc(e.title)}</span>${sub ? `<span class="rs">${sub}</span>` : ''}</span><span class="rmk">${mk(e.cat)}</span></button>`;
 }
 function emptyBox(text, btn) {
-  return `<div class="empty"><span class="dots" aria-hidden="true"><i></i><i></i></span><span>${text}</span>${btn || ''}</div>`;
+  return `<div class="empty"><span>${text}</span>${btn || ''}</div>`;
 }
 
 /* ---------- 今日：日付と週の帯＋一覧1つだけ ---------- */
@@ -1310,13 +1359,14 @@ function vSettings() {
 
 /* ---------- テーマカラー：「いま」に使う1色を選べる ---------- */
 const ACCENTS = [
-  ['blue', '青', '31,111,214'], ['orange', 'オレンジ', '255,79,31'], ['red', '赤', '226,38,48'], ['pink', 'ピンク', '240,80,150'],
+  ['blue', '青', '31,111,214'], ['yellow', '黄', '255,196,0'], ['orange', 'オレンジ', '255,79,31'], ['red', '赤', '226,38,48'], ['pink', 'ピンク', '240,80,150'],
   ['purple', '紫', '128,84,230'], ['green', '緑', '20,160,90'], ['teal', '水色', '0,160,200']
 ];
 const accentKey = () => { try { return localStorage.getItem('dotplan:accent') || 'blue'; } catch (e) { return 'orange'; } };
 function applyAccent() {
   const a = ACCENTS.find((x) => x[0] === accentKey()) || ACCENTS[0];
   document.documentElement.style.setProperty('--acc', a[2]);
+  document.documentElement.style.setProperty('--on-acc', a[0] === 'yellow' ? '#151515' : '#fff');
 }
 applyAccent();
 const TYPES = [['std', 'ヒラギノ角ゴ（いまのまま）', '標準の字の並び'], ['tuned', 'ヒラギノ角ゴ・字詰め', 'かなを詰めて、見出しの字間を整える'], ['maru', 'ヒラギノ丸ゴ・字詰め', 'iPhone標準の丸ゴシック'], ['mincho', '見出しだけヒラギノ明朝', '日付や見出しが明朝、本文は角ゴ']];
@@ -2366,7 +2416,7 @@ const PEOPLE = {
   aite: 'あいて', haha: '母', chichi: '父', ane: '姉'
 };
 const GROUPS = [
-  { id: 'game', name: 'ゲーム仲間', members: ['ken', 'mio', 'sota', 'riku', 'aya'] },
+  { id: 'game', name: 'ゲーム仲間', members: ['ken', 'mio', 'sota'] },
   { id: 'duo', name: 'ふたり', members: ['aite'] },
   { id: 'fam', name: '家族', members: ['haha', 'chichi', 'ane'] }
 ];
@@ -2641,14 +2691,18 @@ function eqChart(lists, best, a) {
   const free = (l, k) => l.spans.some(([x, y]) => x <= k * step && (k + 1) * step <= y);
   const rows = lists.map((l) => {
     const nm = l.id === 'me' ? '自分' : (PEOPLE[l.id] || l.id);
-    const bars = l.spans.map(([x, y]) => `<b style="left:${(x / WIN * 100).toFixed(2)}%;width:${((y - x) / WIN * 100).toFixed(2)}%"></b>`).join('');
+    // 予定がある時間に色を塗る（今日の画面・カレンダーと同じ考え方）。空いている時間は空白
+    const busy = []; let c0 = 0;
+    l.spans.slice().sort((p, q) => p[0] - q[0]).forEach(([x, y]) => { if (x > c0) busy.push([c0, x]); c0 = Math.max(c0, y); });
+    if (c0 < WIN) busy.push([c0, WIN]);
+    const bars = busy.filter(([x, y]) => y - x > 0).map(([x, y]) => `<b style="left:${(x / WIN * 100).toFixed(2)}%;width:${((y - x) / WIN * 100).toFixed(2)}%"></b>`).join('');
     return `<div class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
   }).join('');
   const s0 = best.s / WIN * 100, w = (best.e - best.s) / WIN * 100;
   const ticks = [0, 2, 4, 6].map((h) => `<span style="left:${h / 6 * 100}%">${h ? tLabel(a + h * 60) : 'いま'}</span>`).join('');
   return `<div class="fchart"><div class="fgrid"><span class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}</div>
     <div class="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div>
-    <div class="flg"><span><i class="bar"></i>空いてる時間</span><span><i class="b"></i>みんな空いてる</span></div></div>`;
+    <div class="flg"><span><i class="bar"></i>予定あり</span><span><i class="b"></i>みんな空いてる</span></div></div>`;
 }
 /* なかまを開いたとき：点が順番にポンと出て、空き時間の黄色が左から伸びる */
 function friendsEnter() {
