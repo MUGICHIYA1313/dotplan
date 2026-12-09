@@ -611,7 +611,7 @@ html,body{background:var(--bg)}
 .accs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
 .acc{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .acc:active{transform:none}
-.acc i{width:36px;height:36px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 0 3px var(--card),0 0 0 4px transparent;transition:box-shadow .2s}
+.acc i{width:36px;height:36px;border-radius:50%;background:rgb(var(--c));background-image:var(--sw,none);box-shadow:0 0 0 3px var(--card),0 0 0 4px transparent;transition:box-shadow .2s}
 .acc[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
 .acc[aria-pressed="true"]{color:var(--ink)}
 
@@ -858,6 +858,69 @@ button{transition:transform .25s var(--out),background-color .2s,color .2s,box-s
 .chk .c::before{background:var(--blue)}
 .chk svg{stroke:var(--on-acc)}
 .dial .tk.on{stroke:var(--blue)}
+
+/* 青〜紫のグラデーション：色で塗る面だけグラデーション、線や文字は中間の1色 */
+html[data-acc="grad"]{--grad:linear-gradient(120deg,#2F6BFF 0%,#5B5CF6 50%,#8A4DFF 100%)}
+html[data-acc="grad"] .mini.blue,html[data-acc="grad"] .sw[aria-checked="true"],html[data-acc="grad"] .wk.sel.today .d,html[data-acc="grad"] .cc.sel.today .n,
+html[data-acc="grad"] .pdot.busy::before,html[data-acc="grad"] .lg.busy,html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev,html[data-acc="grad"] .flg i.bar,
+html[data-acc="grad"] .mk-k,html[data-acc="grad"] .chk .c::before,html[data-acc="grad"] .save[data-hold]::before,html[data-acc="grad"] .askbar button.pri,
+html[data-acc="grad"] .swbg.right.armed,html[data-acc="grad"] .swbg.left.armed{background:var(--grad)}
+html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%}
+
+/* 一覧の文字を一段小さく */
+.row .rt,.tt{font-size:15px}
+.row .tm{font-size:13.5px}
+.row .tm.all{font-size:11px}
+.row .rs,.meta{font-size:11.5px}
+.row{min-height:50px}
+.chk{height:50px}
+
+/* 名前は真ん中に1行、ほかの情報は右に */
+.tb{flex-direction:row;align-items:center;gap:8px;padding-right:4px}
+.tt,.row .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;align-self:center}
+.tt{flex:0 1 auto}
+.tb .tt{margin-right:auto}
+.side{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:11.5px;color:var(--muted);white-space:nowrap;margin-left:auto}
+.side .num{font-weight:400}
+.side .tag{font-size:10.5px;padding:1px 6px}
+.side .urg{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+.side .pl{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.row .rb{justify-content:center;align-items:flex-start;text-align:left;flex:1;min-width:0}
+.row .rt{flex:none;max-width:100%;align-self:flex-start}
+.row .tm{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.row .tm small{font-size:10.5px;color:var(--muted);font-weight:400}
+.rmk{padding-right:14px;width:22px}
+.row{gap:0}
+.row .tm{width:52px}
+.row .rb{padding-left:0}
+
+/* スイッチ：つまみがすべる・押している間はつまみが少し伸びる（iPhoneのスイッチと同じ） */
+.sw{transition:background-color .22s ease,box-shadow .22s ease}
+.sw span{transition:transform .26s cubic-bezier(.22,1,.36,1),width .18s cubic-bezier(.22,1,.36,1)}
+.sw:active span{width:30px}
+.sw[aria-checked="true"]:active span{transform:translateX(14px)}
+.sw{position:relative;isolation:isolate}
+.sw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grad,rgb(var(--acc)));opacity:0;transition:opacity .22s ease;z-index:-1}
+.sw[aria-checked="true"]::before{opacity:1}
+.sw[aria-checked="true"],html[data-acc="grad"] .sw[aria-checked="true"]{background:var(--bg)!important;box-shadow:var(--press)}
+.sw span{position:relative}
+
+/* 文字の入れ替わり */
+.rl{position:relative;display:inline-grid;vertical-align:bottom;overflow:hidden}
+.rl>.ro,.rl>.rn{grid-area:1/1;white-space:nowrap;justify-self:start}
+
+/* トースト：下から少し浮き上がって出る（0.32s）、消えるときはやわらかく沈む（0.26s） */
+.toast{transform:translate(-50%,14px) scale(.96);filter:blur(3px);transition:opacity .26s ease,transform .26s ease,filter .26s ease}
+.toast.show{transform:translate(-50%,0) scale(1);filter:blur(0);transition:opacity .2s ease,transform .32s cubic-bezier(.22,1,.36,1),filter .24s ease}
+
+/* 時刻と名前のあいだを少し空ける（予定もやることも名前の頭はそろえたまま） */
+.row .rt,.trow .tt{margin-left:12px}
+#qadd{margin-left:12px}
+
+/* 作業していないときはボタンだけ。横いっぱいにして、ぽつんと浮かないようにする */
+.mine.solo>span{display:none}
+.mine.solo>.mini{flex:1;height:44px;font-size:15px}
+.mine.solo:not(:has(.mini)){display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -1137,6 +1200,83 @@ document.addEventListener('pointerdown', (e) => {
 }, true));
 document.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('[data-hold]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const fn = A[b.dataset.hold]; if (fn) fn(b); } });
 
+
+/* ---------- 文字の入れ替わり：古い言葉が上へ抜けて、新しい言葉が下から入る（Word roll） ---------- */
+const ROLL = new Map();
+function rollAll() {
+  document.querySelectorAll('[data-roll]').forEach((el) => {
+    const k = el.dataset.roll, nh = el.innerHTML, nt = el.textContent, o = ROLL.get(k);
+    ROLL.set(k, { h: nh, t: nt });
+    if (!o || o.t === nt || RM.matches) return;
+    el.innerHTML = `<span class="rl"><span class="ro">${o.h}</span><span class="rn">${nh}</span></span>`;
+    const rl = el.querySelector('.rl'), ro = el.querySelector('.ro'), rn = el.querySelector('.rn');
+    // 文字の長さがちがうときは、枠の幅も一緒になめらかに伸び縮みさせる（終わりでカクっとしない）
+    const w0 = ro.getBoundingClientRect().width, w1 = rn.getBoundingClientRect().width;
+    if (Math.abs(w0 - w1) > 1) anim(rl, [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 380, easing: QUINT, fill: 'forwards' });
+    anim(ro, [{ transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(2px)' }], { duration: 260, easing: QUINT, fill: 'forwards' });
+    anim(rn, [{ transform: 'translateY(70%)', opacity: 0, filter: 'blur(2px)' }, { transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }], { duration: 320, delay: 60, easing: QUINT, fill: 'backwards' })
+      .then(() => { if (el.isConnected && el.querySelector('.rn') === rn) el.innerHTML = nh; });
+  });
+}
+
+/* ---------- 画面の描き直しをなめらかに（FLIP）
+   描き直す前の位置と見た目を覚えておき、描き直したあと、
+   ・動いたものは元の位置からすべらせる
+   ・色が変わった点は、古い色をふわっと消す
+   ・消えたものはその場でたたむ、増えたものはふわっと出す ---------- */
+function snapMk() {
+  const m = new Map();
+  document.querySelectorAll('#view [data-mk]').forEach((el) => {
+    m.set(el.dataset.mk, { r: el.getBoundingClientRect(), cls: el.className, html: el.outerHTML, left: el.style.left, width: el.style.width });
+  });
+  return m;
+}
+function ghostAt(html, r, out) {
+  const g = document.createElement('div');
+  g.innerHTML = html; const el = g.firstElementChild; if (!el) return;
+  el.removeAttribute('data-mk');
+  Object.assign(el.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: 4, pointerEvents: 'none' });
+  document.body.appendChild(el);
+  anim(el, out, { duration: 280, easing: QUINT, fill: 'forwards' }).then(() => el.remove());
+}
+function morph(fn) {
+  if (RM.matches) { fn(); return; }
+  const before = snapMk();
+  const hb = new Map();
+  document.querySelectorAll('#view [data-mkh]').forEach((el) => hb.set(el.dataset.mkh, el.getBoundingClientRect().height));
+  fn();
+  // カードの高さが変わるときは、下のふちもすべらせる（中身の移動と同じ速さ）
+  document.querySelectorAll('#view [data-mkh]').forEach((el) => {
+    const h0 = hb.get(el.dataset.mkh), h1 = el.getBoundingClientRect().height;
+    if (h0 != null && Math.abs(h0 - h1) > 1) anim(el, [{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 360, easing: QUINT });
+  });
+  const seen = new Set();
+  document.querySelectorAll('#view [data-mk]').forEach((el) => {
+    const k = el.dataset.mk, o = before.get(k); seen.add(k);
+    if (!o) { anim(el, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 80, easing: QUINT, fill: 'backwards' }); return; }
+    if (k === 'band') {
+      const h1 = el.getBoundingClientRect().height, sy = o.r.height / (h1 || 1);
+      if (o.left !== el.style.left || o.width !== el.style.width || Math.abs(sy - 1) > .01)
+        anim(el, [{ left: o.left, width: o.width, height: o.r.height + 'px' }, { left: el.style.left, width: el.style.width, height: h1 + 'px' }], { duration: 400, easing: QUINT });
+      return;
+    }
+    const r = el.getBoundingClientRect(), dx = o.r.left - r.left, dy = o.r.top - r.top;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) anim(el, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 360, easing: QUINT });
+    if (o.cls !== el.className && el.classList.contains('pdot')) {
+      // 新しい色の点の上に古い色の点を重ねて、ふわっと消す
+      ghostAt(o.html, r, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.88)' }]);
+      anim(el, [{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 320, easing: QUINT });
+    }
+    if (o.cls !== el.className && el.classList.contains('fr')) {
+      anim(el, [{ opacity: .4 }, { opacity: 1 }], { duration: 300, easing: QUINT });
+    }
+  });
+  before.forEach((o, k) => {
+    if (seen.has(k)) return;
+    ghostAt(o.html, o.r, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }]);
+  });
+}
+
 /* ---------- タブの丸：動く方向に少し伸びてから止まる ---------- */
 const TABS = ['today', 'calendar', 'friends'];
 let indX = null;
@@ -1163,29 +1303,30 @@ function dayLabel(s) {
   const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}（${DOW_JP[d.getDay()]}）`;
 }
 function taskRow(i, onDay, showTime = true) {
+  // 名前は行の真ん中（1行）。期限・時刻・優先などは右側に小さくまとめる
   const t = todayStr();
-  const bits = [];
+  const side = [];
+  if (i.prio === 'h' && !i.done) side.push('<span class="tag">優先</span>');
+  if (so.decl[i.id] && !i.done) side.push('<span class="tag b">宣言</span>');
+  if (so.focus && so.focus.taskId === i.id) side.push('<span class="tag b">作業中</span>');
+  if (i.time && showTime) side.push(`<span class="num">${i.time}</span>`);
   if (i.date && i.date !== onDay) {
-    const over = !i.done && i.date < t;
-    bits.push(`<span class="${over ? 'urg' : ''}">${over ? '期限切れ ' : ''}${dayLabel(i.date)}</span>`);
+    const over = !i.done && i.date < t, d = parse(i.date);
+    side.push(`<span class="${over ? 'urg' : ''}" aria-label="${over ? '期限切れ ' : '期限 '}${dayLabel(i.date)}">${over ? '期限 ' : ''}${i.date === addDays(t, 1) ? '明日' : `${d.getMonth() + 1}/${d.getDate()}`}</span>`);
   }
-  if (i.time && showTime) bits.push(`<span class="num" style="font-weight:400">${i.time}</span>`);
-  if (i.prio === 'h' && !i.done) bits.push('<span class="tag">優先</span>');
-  if (so.decl[i.id] && !i.done) bits.push(`<span class="tag b">宣言 ${dayLabel(so.decl[i.id].due)}</span>`);
-  if (so.focus && so.focus.taskId === i.id) bits.push('<span class="tag b">作業中</span>');
   return `<div class="trow${i.done ? ' done' : ''}" data-id="${i.id}">
     <button class="chk" data-action="toggle" data-id="${i.id}" aria-label="${i.done ? '未完了に戻す' : '完了にする'}：${esc(i.title)}"><span class="c"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-    <button class="tb" data-action="edit" data-id="${i.id}"><span class="tt">${esc(i.title)}</span>${bits.length ? `<span class="meta">${bits.join('')}</span>` : ''}</button>
+    <button class="tb" data-action="edit" data-id="${i.id}"><span class="tt">${esc(i.title)}</span>${side.length ? `<span class="side">${side.join('')}</span>` : ''}</button>
     <span class="rmk">${mk(i.cat)}</span>
   </div>`;
 }
-/* 予定の行。いま進行中なら「いま」、次の予定なら「つぎ」の印を付ける */
+/* 予定の行：左に開始と終了の時刻、真ん中に名前、右に場所や「つぎ」 */
 function eventRow(e, dimPast, mark) {
   const past = dimPast && !e.allDay && eventEnd(e) <= nowMin();
-  const tm = e.allDay ? '<span class="tm all">終日</span>' : `<span class="tm">${e.time || ''}</span>`;
-  const sub = [mark || '', e.allDay ? '' : (e.end ? `〜${e.end}` : ''), e.place ? esc(e.place) : ''].filter(Boolean).join('　');
+  const tm = e.allDay ? '<span class="tm all">終日</span>' : `<span class="tm">${e.time || ''}${e.end ? `<small>${e.end}</small>` : ''}</span>`;
+  const side = [mark || '', e.place ? `<span class="pl">${esc(e.place)}</span>` : ''].filter(Boolean).join('');
   return `<button class="row${past ? ' past' : ''}${mark ? ' cur' : ''}" data-action="edit" data-id="${e.id}">${tm}
-    <span class="rb"><span class="rt">${esc(e.title)}</span>${sub ? `<span class="rs">${sub}</span>` : ''}</span><span class="rmk">${mk(e.cat)}</span></button>`;
+    <span class="rb"><span class="rt">${esc(e.title)}</span></span>${side ? `<span class="side">${side}</span>` : ''}<span class="rmk">${mk(e.cat)}</span></button>`;
 }
 function emptyBox(text, btn) {
   return `<div class="empty"><span>${text}</span>${btn || ''}</div>`;
@@ -1223,7 +1364,7 @@ function vToday() {
   }
   const markOf = (e) => {
     if (e.id === curId) return '<span class="now-t"><i class="live"></i>いま</span>';
-    if (e.id === nextId) { const diff = toMin(e.time) - nm; return `<span class="now-t"><i></i>つぎ・${diff < 60 ? `あと${diff}分` : `あと${Math.floor(diff / 60)}時間`}</span>`; }
+    if (e.id === nextId) { const diff = toMin(e.time) - nm; return `<span class="now-t"><i></i>${diff < 60 ? `あと${diff}分` : `あと${Math.floor(diff / 60)}時間`}</span>`; }
     return '';
   };
 
@@ -1333,7 +1474,7 @@ function vSettings() {
   return `<header class="top"><h1>設定</h1><button class="iconbtn" data-action="tab" data-view="today" aria-label="閉じる">${IC.close}</button></header>
   <main class="scroll">
     ${standalone ? '' : `<div class="in"><div class="sec"><span>ホーム画面に追加</span></div><div class="list pad" style="font-size:14px;line-height:1.7">Safari の共有ボタン →「ホーム画面に追加」で、アプリとして全画面で使えます。</div></div>`}
-    <div class="in"><div class="sec"><span>テーマカラー</span><span>「いま」の色</span></div><div class="list pad"><div class="accs">${ACCENTS.map(([k, n, rgb]) => `<button class="acc" data-action="setAccent" data-v="${k}" aria-pressed="${accentKey() === k}" aria-label="${n}" style="--c:${rgb}"><i></i><span>${n}</span></button>`).join('')}</div></div></div>
+    <div class="in"><div class="sec"><span>テーマカラー</span><span>「いま」の色</span></div><div class="list pad"><div class="accs">${ACCENTS.map(([k, n, rgb]) => `<button class="acc" data-action="setAccent" data-v="${k}" aria-pressed="${accentKey() === k}" aria-label="${n}" style="--c:${rgb}${k === 'grad' ? ';--sw:linear-gradient(135deg,#2F6BFF,#8A4DFF)' : ''}"><i></i><span>${n}</span></button>`).join('')}</div></div></div>
     <div class="in"><div class="sec"><span>文字の見た目</span><span>iPhoneに入っている書体</span></div><div class="list">${TYPES.map(([k, n, d]) => `<button class="textbtn typ" data-action="setType" data-v="${k}" aria-pressed="${typeKey() === k}"><span class="tyn ty-${k}">${n}</span><span class="tyd">${d}</span></button>`).join('')}</div></div>
     <div class="in"><div class="sec"><span>カテゴリの名前</span></div><div class="list">
       ${CAT_IDS.map((c) => `<label class="field">${mk(c)}<span class="sr">カテゴリ名</span><input type="text" data-cat="${c}" value="${esc(catName(c))}" maxlength="20" enterkeyhint="done"></label>`).join('')}
@@ -1359,14 +1500,15 @@ function vSettings() {
 
 /* ---------- テーマカラー：「いま」に使う1色を選べる ---------- */
 const ACCENTS = [
-  ['blue', '青', '31,111,214'], ['yellow', '黄', '255,196,0'], ['orange', 'オレンジ', '255,79,31'], ['red', '赤', '226,38,48'], ['pink', 'ピンク', '240,80,150'],
+  ['blue', '青', '31,111,214'], ['grad', '青〜紫', '92,96,238'], ['yellow', '黄', '255,196,0'], ['orange', 'オレンジ', '255,79,31'], ['red', '赤', '226,38,48'], ['pink', 'ピンク', '240,80,150'],
   ['purple', '紫', '128,84,230'], ['green', '緑', '20,160,90'], ['teal', '水色', '0,160,200']
 ];
-const accentKey = () => { try { return localStorage.getItem('dotplan:accent') || 'blue'; } catch (e) { return 'orange'; } };
+const accentKey = () => { try { return localStorage.getItem('dotplan:accent') || 'grad'; } catch (e) { return 'orange'; } };
 function applyAccent() {
   const a = ACCENTS.find((x) => x[0] === accentKey()) || ACCENTS[0];
   document.documentElement.style.setProperty('--acc', a[2]);
   document.documentElement.style.setProperty('--on-acc', a[0] === 'yellow' ? '#151515' : '#fff');
+  document.documentElement.dataset.acc = a[0];
 }
 applyAccent();
 const TYPES = [['std', 'ヒラギノ角ゴ（いまのまま）', '標準の字の並び'], ['tuned', 'ヒラギノ角ゴ・字詰め', 'かなを詰めて、見出しの字間を整える'], ['maru', 'ヒラギノ丸ゴ・字詰め', 'iPhone標準の丸ゴシック'], ['mincho', '見出しだけヒラギノ明朝', '日付や見出しが明朝、本文は角ゴ']];
@@ -1391,6 +1533,7 @@ function render(keepScroll, enter = !keepScroll) {
   $('.tabbar').hidden = st.view === 'settings';
   placeInd(enter);
   odoAll();
+  rollAll();
   if (typeof checkFocus === 'function') checkFocus();
   if (st.enter) {
     enterAnim();
@@ -1630,8 +1773,10 @@ function landed(id, date) {
 let toastTimer = null;
 function toast(msg, act, fn) {
   const el = $('#toast');
-  el.classList.remove('show');
-  void el.offsetWidth;
+  // 出ているときに次の知らせが来たら、引っこめずに中の文字だけ入れ替える
+  if (el.classList.contains('show') && !RM.matches) {
+    anim(el, [{ opacity: .4, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: QUINT });
+  }
   el.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act)}</button>` : ''}`;
   el.classList.toggle('has-act', !!act);
   if (act) el.querySelector('button').onclick = () => { fn(); el.classList.remove('show'); };
@@ -2337,6 +2482,17 @@ function timerDial(min) {
       <div class="dc"><span class="dl">作業する時間</span><span class="dv"></span><span class="du"></span></div></div></div>
     <p class="note fnote" style="text-align:center"></p>`;
 }
+
+/* グラデーションのテーマのとき、ダイヤルの目盛りも青→紫に少しずつ色を変える */
+function gradTicks(el) {
+  const on = document.documentElement.dataset.acc === 'grad';
+  el.querySelectorAll('.tk').forEach((t) => {
+    if (!on || !t.classList.contains('on')) { t.style.stroke = ''; return; }
+    const f = Number(t.dataset.k) / (DT - 1);
+    const r = Math.round(47 + (138 - 47) * f), g = Math.round(107 + (77 - 107) * f), b = 255;
+    t.style.stroke = `rgb(${r},${g},${b})`;
+  });
+}
 function paintTimer(el, m) {
   const pos = Math.round(m / 5);
   el.querySelector('.dv').textContent = m ? (m >= 60 ? `${Math.floor(m / 60)}:${pad(m % 60)}` : m) : '∞';
@@ -2344,6 +2500,7 @@ function paintTimer(el, m) {
   el.setAttribute('aria-valuetext', m ? `${m}分` : '終わるまで');
   el.querySelectorAll('.tk').forEach((t) => t.classList.toggle('on', m > 0 && Number(t.dataset.k) < pos));
   el.querySelector('.dknob').style.transform = `rotate(${(pos % DT) / DT * 360}deg)`;
+  gradTicks(el);
   const n = document.querySelector('#sheet .fnote');
   if (n) n.textContent = m ? `回して時間を決める。時間が来たら「まだ作業中？」と一度だけ聞きます` : '0まで戻すと、自分で「おわる」を押すまで作業中のまま';
 }
@@ -2353,6 +2510,7 @@ function paintDial(el, v) {
   el.setAttribute('aria-valuetext', v);
   el.querySelectorAll('.tk').forEach((t) => t.classList.toggle('on', Number(t.dataset.k) <= pos));
   el.querySelector('.dknob').style.transform = `rotate(${pos / DT * 360}deg)`;
+  gradTicks(el);
 }
 function commitDial(field, v) {
   const d = st.sheet && st.sheet.d; if (!d) return;
@@ -2637,25 +2795,25 @@ function vFriends() {
     : ph === 'on' ? `<button class="mini dark" data-action="focusStop">作業をおわる</button>`
     : hasOpen ? `<button class="mini blue" data-action="focusStart">作業をはじめる</button>` : '';
   const shown = shownState();
-  const dots = `<button class="mem me-d${hidden() ? ' hid' : ''}" data-action="openVis" aria-label="あなたの見え方：${shown.label}">${pdot(shown, '自分')}<span class="nm">${hidden() ? '非表示' : 'あなた'}</span></button>` +
-    ms.map((m) => `<button class="mem" data-action="person" data-id="${m.id}" aria-label="${esc(PEOPLE[m.id])}：${m.st.label}">${pdot(m.st, PEOPLE[m.id].slice(0, 2))}<span class="nm">${esc(PEOPLE[m.id])}</span></button>`).join('');
+  const dots = `<button class="mem me-d${hidden() ? ' hid' : ''}" data-action="openVis" aria-label="あなたの見え方：${shown.label}">${pdot(shown, '自分').replace('class="pdot', 'data-mk="dot-me" class="pdot')}<span class="nm" data-roll="me-nm">${hidden() ? '非表示' : 'あなた'}</span></button>` +
+    ms.map((m) => `<button class="mem" data-action="person" data-id="${m.id}" aria-label="${esc(PEOPLE[m.id])}：${m.st.label}">${pdot(m.st, PEOPLE[m.id].slice(0, 2)).replace('class="pdot', `data-mk="dot-${m.id}" class="pdot`)}<span class="nm">${esc(PEOPLE[m.id])}</span></button>`).join('');
   const nFree = ms.filter((m) => m.st.k === 'free').length;
-  const people = `<div class="in"><div class="list">
+  const people = `<div class="in"><div class="list" data-mkh="people">
     <div class="drow">${dots}</div>
-    <div class="mine"><span>${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : nFree ? `いま <b class="num" data-odo="free">${nFree}</b>人が空いてる` : 'いま空いている人はいません'}</span>${focusBtn}</div>
+    <div class="mine${ph ? '' : ' solo'}"><span data-roll="mine">${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : ''}</span>${focusBtn}</div>
     ${chatsOn(todayStr()).length ? `<div class="thrs">${chatsOn(todayStr()).slice(-2).reverse().map(threadRow).join('')}</div>` : ''}
-    <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span>${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : '仲間に見せる'}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="仲間に見せる" data-action="visToggle"><span></span></button></div>
-    <div class="legend2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>
+    <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span data-roll="vlab">${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : '仲間に見せる'}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="仲間に見せる" data-action="visToggle"><span></span></button></div>
+    <div class="legend2" data-mk="lg2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>
   </div></div>`;
 
   /* 2. いつなら集まれる？ 答えだけ大きく */
   const lists = [...(hidden() ? [] : [{ id: 'me', spans: freeSpans(myBusy()) }]), ...g.members.map((id) => ({ id, spans: freeSpans((SIM[id] || { busy: [] }).busy) }))];
   const best = bestWindow(lists);
   const others = best ? best.who.filter((w) => w !== 'me') : [];
-  const meet = best && others.length ? `<div class="in"><div class="list best">
+  const meet = best && others.length ? `<div class="in"><div class="list best" data-mkh="best">
       <div class="cap">集まれるのは</div>
-      <div class="big"><span>${tLabel(a + best.s)}–${tLabel(a + best.e)}</span><button class="mini blue" data-action="inviteAll" data-s="${a + best.s}" data-e="${a + best.e}" data-who="${others.join(',')}">誘う</button></div>
-      <div class="cap">${best.who.length}人が空いてる</div>${eqChart(lists, best, a)}</div></div>` : '';
+      <div class="big"><span data-odo="meet">${tLabel(a + best.s)}–${tLabel(a + best.e)}</span><button class="mini blue" data-action="inviteAll" data-s="${a + best.s}" data-e="${a + best.e}" data-who="${others.join(',')}">誘う</button></div>
+      <div class="cap"><span data-odo="meetn">${best.who.length}</span>人が空いてる</div>${eqChart(lists, best, a)}</div></div>` : '';
 
   /* 3. 見守りといつかやりたいことは、1行にたたむ */
   const theirs = g.members.filter((id) => SIM[id] && SIM[id].decl).map((id) => {
@@ -2671,7 +2829,7 @@ function vFriends() {
   const sl = (so.someday[g.id] || []);
   const nW = theirs.length + mine2.length;
   const lbl = [nW ? `締切の見守り ${nW}件` : '', `いつかやりたい ${sl.length}件`].filter(Boolean).join('・');
-  let more = `<div class="in"><button class="more stash" data-action="showFriendMore" aria-expanded="${!!st.showFriendMore}">${IC.rightS}${lbl}</button>`;
+  let more = `<div class="in"><button data-mk="fmore" class="more stash" data-action="showFriendMore" aria-expanded="${!!st.showFriendMore}">${IC.rightS}${lbl}</button>`;
   if (st.showFriendMore) {
     if (nW) more += `<div class="sec"><span>締切の見守り</span></div><div class="list">${mine2.join('')}${theirs.join('')}</div>`;
     more += `<div class="sec"><span>いつかやりたい</span></div><div class="list">
@@ -2696,13 +2854,13 @@ function eqChart(lists, best, a) {
     l.spans.slice().sort((p, q) => p[0] - q[0]).forEach(([x, y]) => { if (x > c0) busy.push([c0, x]); c0 = Math.max(c0, y); });
     if (c0 < WIN) busy.push([c0, WIN]);
     const bars = busy.filter(([x, y]) => y - x > 0).map(([x, y]) => `<b style="left:${(x / WIN * 100).toFixed(2)}%;width:${((y - x) / WIN * 100).toFixed(2)}%"></b>`).join('');
-    return `<div class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
+    return `<div data-mk="fr-${l.id}" class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
   }).join('');
   const s0 = best.s / WIN * 100, w = (best.e - best.s) / WIN * 100;
   const ticks = [0, 2, 4, 6].map((h) => `<span style="left:${h / 6 * 100}%">${h ? tLabel(a + h * 60) : 'いま'}</span>`).join('');
-  return `<div class="fchart"><div class="fgrid"><span class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}</div>
-    <div class="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div>
-    <div class="flg"><span><i class="bar"></i>予定あり</span><span><i class="b"></i>みんな空いてる</span></div></div>`;
+  return `<div class="fchart"><div class="fgrid"><span data-mk="band" class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}</div>
+    <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div>
+    <div class="flg" data-mk="flg"><span><i class="bar"></i>予定あり</span><span><i class="b"></i>みんな空いてる</span></div></div>`;
 }
 /* なかまを開いたとき：点が順番にポンと出て、空き時間の黄色が左から伸びる */
 function friendsEnter() {
@@ -2792,6 +2950,16 @@ function chatSend() {
   }, 2200 + Math.random() * 1500);
 }
 
+
+/* スイッチを、描き直す前にその場で動かす（描き直すと動きが消えるため） */
+let visBusy = false;
+function flipSwitch(el, on) {
+  const sw = el && (el.classList.contains('sw') ? el : el.querySelector && el.querySelector('.sw'));
+  if (!sw) return;
+  sw.setAttribute('aria-checked', String(on));
+  const k = sw.querySelector('span');
+  if (k) anim(k, [{ width: '24px' }, { width: '31px', offset: .4 }, { width: '24px' }], { duration: 260, easing: QUINT });
+}
 /* 自分の見え方の設定 */
 function openVis(keep) {
   const v = visOf(), mine = myState();
@@ -2844,19 +3012,27 @@ function applyDecl(id, d) {
 const SA = {
   group(el) { so.group = el.dataset.v; saveSocial(); render(); },
   person(el) { openPerson(el.dataset.id); },
-  visToggle() {
-    const v = visOf(); v.on = !v.on; v.until = v.on ? null : todayStr(); so.vis = v; saveSocial();
-    render(true, false); pop(document.querySelector('.me-d .pdot'), .5);
-    if (!v.on) toast(`「${v.as === 'away' ? 'おやすみ中' : '予定あり'}」に見えます`, '変える', () => openVis());
-    else toast('仲間に見せています');
+  visToggle(el) {
+    if (visBusy) return;
+    const v = visOf(), next = !v.on;
+    visBusy = true;
+    // ① その場でスイッチを動かす（つまみがすべって、色が変わる）
+    flipSwitch(el, next);
+    // ② スイッチが動き終わるころに、画面の中身をなめらかに入れ替える（点の色・人数・時間・帯）
+    setTimeout(() => {
+      v.on = next; v.until = v.on ? null : todayStr(); so.vis = v; saveSocial();
+      morph(() => render(true, false));
+      visBusy = false;
+    }, 240);
   },
   openVis() { openVis(); },
   openChat(el) { openChat(el.dataset.id); },
   chatSend() { chatSend(); },
   visSet(el) {
+    if (el.classList.contains('sw') && !el._flipped) { el._flipped = true; flipSwitch(el, el.getAttribute('aria-checked') !== 'true'); setTimeout(() => A.visSet(el), 240); return; }
     const v = visOf(); v[el.dataset.k] = el.dataset.v;
     if (el.dataset.k === 'on') { v.on = el.dataset.v === '1'; v.until = v.on ? null : todayStr(); }
-    so.vis = v; saveSocial(); openVis(true); if (!st.sheet || st.sheet.vis) render(true, false);
+    so.vis = v; saveSocial(); openVis(true); if (!st.sheet || st.sheet.vis) morph(() => render(true, false));
     const pv = document.querySelector('#sheet .vprev .pdot.after'); if (pv) pop(pv, .6);
   },
   invite(el) {
@@ -2886,7 +3062,7 @@ const SA = {
     const now = Date.now(), dur = Number(fp.dur);
     const th = newThread(it.id, it.title);
     so.focus = { taskId: it.id, since: now, until: dur ? now + dur * 60000 : null, asked: false, thread: th.id }; saveSocial();
-    closeSheet(); render(true, false); pop(document.querySelector('.me-d .pdot'), .4);
+    closeSheet(); morph(() => render(true, false)); pop(document.querySelector('.me-d .pdot'), .4);
     const watchers = so.decl[it.id] ? so.decl[it.id].watch : grp().members.slice(0, 2);
     toast(`${watchers.map(nameOf).join('・') || grp().name}に「作業中」が灯りました`);
     if (watchers[0]) setTimeout(() => {
@@ -2897,10 +3073,10 @@ const SA = {
     }, 4000);
   },
   focusStop() {
-    const m = endFocus(); render(true); pop(document.querySelector('.me-d .pdot'), .6);
+    const m = endFocus(); morph(() => render(true, false));
     toast(`${m}分の作業を記録しました`);
   },
-  focusMore() { extendFocus(30); render(true, false); pop(document.querySelector('.me-d .pdot'), .6); toast('30分延長しました'); },
+  focusMore() { extendFocus(30); morph(() => render(true, false)); toast('30分延長しました'); },
   someAdd() {
     const v = (st.someDraft || '').trim(); if (!v) { const f = $('#someIn'); if (f) f.focus(); return; }
     (so.someday[so.group] = so.someday[so.group] || []).unshift({ id: uid(), title: v.slice(0, 80), by: 'me', at: Date.now() });
