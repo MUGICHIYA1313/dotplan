@@ -2680,13 +2680,13 @@ setInterval(() => { checkFocus(); }, 30000);
 /* 作業をはじめるシート：どのタスクを、どのくらい */
 function openFocus() {
   const open = live().filter((i) => i.kind === 'task' && !i.done && (so.decl[i.id] || i.date === todayStr() || (i.date && i.date < todayStr()))).sort((a, b) => (!!so.decl[b.id] - !!so.decl[a.id]) || taskSort(a, b)).slice(0, 8);
-  if (!open.length) { toast('今日のタスクを先に追加してください'); return; }
-  if (!st.sheet || !st.sheet.fp) st.sheet = { fp: { taskId: open[0].id, dur: '60' } };
+  // タスクがなくても始められる（「決めない」）
+  if (!st.sheet || !st.sheet.fp) st.sheet = { fp: { taskId: open.length ? open[0].id : '_', dur: '60' } };
   const fp = st.sheet.fp;
   $('#sheet').innerHTML = `
     <div class="sh-head"><button class="iconbtn" data-action="closeSheet" aria-label="閉じる">${IC.close}</button><h2>作業をはじめる</h2><span style="width:40px"></span></div>
     <div class="scroll sh-body">
-      <div class="ftask">${open.map((i) => `<button class="chip" data-action="fpick" data-k="taskId" data-v="${i.id}" aria-pressed="${fp.taskId === i.id}">${mk(i.cat)}${esc(i.title.slice(0, 16))}</button>`).join('')}</div>
+      <div class="ftask">${open.map((i) => `<button class="chip" data-action="fpick" data-k="taskId" data-v="${i.id}" aria-pressed="${fp.taskId === i.id}">${mk(i.cat)}${esc(i.title.slice(0, 16))}</button>`).join('')}<button class="chip" data-action="fpick" data-k="taskId" data-v="_" aria-pressed="${fp.taskId === '_'}">決めない</button></div>
       ${timerDial(Number(fp.dur))}
       <button class="save" style="width:100%;height:54px;border-radius:27px;margin-top:20px;font-size:16px" data-hold="focusGo" aria-label="長押しではじめる"><span>長押しではじめる</span></button>
     </div>`;
@@ -2793,11 +2793,10 @@ function vFriends() {
   const tabs = `<div class="gtabs" role="group" aria-label="グループ">${GROUPS.map((x) => `<button class="chip" data-action="group" data-v="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('')}</div>`;
 
   /* 1. みんなの点（自分も先頭に）＋自分の状態を1行 */
-  const hasOpen = live().some((i) => i.kind === 'task' && !i.done && (i.date === todayStr() || so.decl[i.id]));
   const ph = focusPhase();
   const focusBtn = ph === 'fading' ? `<span class="btnrow"><button class="mini" data-action="focusStop">おわる</button><button class="mini blue" data-action="focusMore">まだやってる</button></span>`
     : ph === 'on' ? `<button class="mini dark" data-action="focusStop">作業をおわる</button>`
-    : hasOpen ? `<button class="mini blue" data-action="focusStart">作業をはじめる</button>` : '';
+    : `<button class="mini blue" data-action="focusStart">作業をはじめる</button>`;
   const shown = shownState();
   const dots = `<button class="mem me-d${hidden() ? ' hid' : ''}" data-action="openVis" aria-label="あなたの見え方：${shown.label}">${pdot(shown, '自分').replace('class="pdot', 'data-mk="dot-me" class="pdot')}<span class="nm" data-roll="me-nm">${hidden() ? '非表示' : 'あなた'}</span></button>` +
     ms.map((m) => `<button class="mem" data-action="person" data-id="${m.id}" aria-label="${esc(PEOPLE[m.id])}：${m.st.label}">${pdot(m.st, PEOPLE[m.id].slice(0, 2)).replace('class="pdot', `data-mk="dot-${m.id}" class="pdot`)}<span class="nm">${esc(PEOPLE[m.id])}</span></button>`).join('');
@@ -3061,15 +3060,15 @@ const SA = {
   },
   focusGo() {
     const fp = st.sheet && st.sheet.fp; if (!fp) return;
-    const it = find(fp.taskId); if (!it) return;
+    const it = fp.taskId === '_' ? null : find(fp.taskId); if (fp.taskId !== '_' && !it) return;
     const now = Date.now(), dur = Number(fp.dur);
-    const th = newThread(it.id, it.title);
-    so.focus = { taskId: it.id, since: now, until: dur ? now + dur * 60000 : null, asked: false, thread: th.id }; saveSocial();
+    const th = newThread(it ? it.id : null, it ? it.title : '作業');
+    so.focus = { taskId: it ? it.id : null, since: now, until: dur ? now + dur * 60000 : null, asked: false, thread: th.id }; saveSocial();
     closeSheet(); morph(() => render(true, false)); pop(document.querySelector('.me-d .pdot'), .4);
-    const watchers = so.decl[it.id] ? so.decl[it.id].watch : grp().members.slice(0, 2);
+    const watchers = it && so.decl[it.id] ? so.decl[it.id].watch : grp().members.slice(0, 2);
     toast(`${watchers.map(nameOf).join('・') || grp().name}に「作業中」が灯りました`);
     if (watchers[0]) setTimeout(() => {
-      (so.cheers[it.id] = so.cheers[it.id] || []).push({ by: watchers[0], text: 'がんばれ', at: Date.now() });
+      if (it) (so.cheers[it.id] = so.cheers[it.id] || []).push({ by: watchers[0], text: 'がんばれ', at: Date.now() });
       pushMsg(th.id, watchers[0], 'がんばれ🔥');
       saveSocial(); if (!st.sheet) render(true);
       toast(`${nameOf(watchers[0])}：「がんばれ🔥」`, '返す', () => openChat(th.id));
