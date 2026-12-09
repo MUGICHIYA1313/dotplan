@@ -921,6 +921,10 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .mine.solo>span{display:none}
 .mine.solo>.mini{flex:1;height:44px;font-size:15px}
 .mine.solo:not(:has(.mini)){display:none}
+
+/* 説明はアイコンのすぐ下、真ん中に。作業のボタンはカードの一番下 */
+.drow+.legend2{justify-content:center;padding:2px 16px 14px}
+.mine.solo{box-shadow:none;padding-top:4px;padding-bottom:16px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -2800,10 +2804,10 @@ function vFriends() {
   const nFree = ms.filter((m) => m.st.k === 'free').length;
   const people = `<div class="in"><div class="list" data-mkh="people">
     <div class="drow">${dots}</div>
-    <div class="mine${ph ? '' : ' solo'}"><span data-roll="mine">${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : ''}</span>${focusBtn}</div>
+    ${introCount() <= 5 ? `<div class="legend2" data-mk="lg2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>` : ''}
     ${chatsOn(todayStr()).length ? `<div class="thrs">${chatsOn(todayStr()).slice(-2).reverse().map(threadRow).join('')}</div>` : ''}
     <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span data-roll="vlab">${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : '仲間に見せる'}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="仲間に見せる" data-action="visToggle"><span></span></button></div>
-    <div class="legend2" data-mk="lg2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>
+    <div class="mine${ph ? '' : ' solo'}"><span data-roll="mine">${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : ''}</span>${focusBtn}</div>
   </div></div>`;
 
   /* 2. いつなら集まれる？ 答えだけ大きく */
@@ -2811,9 +2815,8 @@ function vFriends() {
   const best = bestWindow(lists);
   const others = best ? best.who.filter((w) => w !== 'me') : [];
   const meet = best && others.length ? `<div class="in"><div class="list best" data-mkh="best">
-      <div class="cap">集まれるのは</div>
-      <div class="big"><span data-odo="meet">${tLabel(a + best.s)}–${tLabel(a + best.e)}</span><button class="mini blue" data-action="inviteAll" data-s="${a + best.s}" data-e="${a + best.e}" data-who="${others.join(',')}">誘う</button></div>
-      <div class="cap"><span data-odo="meetn">${best.who.length}</span>人が空いてる</div>${eqChart(lists, best, a)}</div></div>` : '';
+      <div class="big" aria-label="みんなが集まれる時間"><span data-odo="meet">${tLabel(a + best.s)}–${tLabel(a + best.e)}</span><button class="mini blue" data-action="inviteAll" data-s="${a + best.s}" data-e="${a + best.e}" data-who="${others.join(',')}">誘う</button></div>
+${eqChart(lists, best, a)}</div></div>` : '';
 
   /* 3. 見守りといつかやりたいことは、1行にたたむ */
   const theirs = g.members.filter((id) => SIM[id] && SIM[id].decl).map((id) => {
@@ -2857,13 +2860,13 @@ function eqChart(lists, best, a) {
     return `<div data-mk="fr-${l.id}" class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
   }).join('');
   const s0 = best.s / WIN * 100, w = (best.e - best.s) / WIN * 100;
-  const ticks = [0, 2, 4, 6].map((h) => `<span style="left:${h / 6 * 100}%">${h ? tLabel(a + h * 60) : 'いま'}</span>`).join('');
+  const ticks = [0, 6].map((h) => `<span style="left:${h / 6 * 100}%">${h ? tLabel(a + h * 60) : 'いま'}</span>`).join('');
   return `<div class="fchart"><div class="fgrid"><span data-mk="band" class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}</div>
-    <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div>
-    <div class="flg" data-mk="flg"><span><i class="bar"></i>予定あり</span><span><i class="b"></i>みんな空いてる</span></div></div>`;
+    <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div></div>`;
 }
 /* なかまを開いたとき：点が順番にポンと出て、空き時間の黄色が左から伸びる */
 function friendsEnter() {
+  try { localStorage.setItem('dotplan:hint:friends', String(introCount() + 1)); } catch (e) {}
   return; // 触っていないものは動かさない（記事のルール）
   try { localStorage.setItem('dotplan:hint:friends', String(introCount() + 1)); } catch (e) {}
   document.querySelectorAll('.mem .pdot, .me .pdot').forEach((p, k) =>
