@@ -952,6 +952,16 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .fhl{position:absolute;top:-2px;bottom:-2px;width:1px;margin-left:-.5px;background:rgba(20,20,30,.09);z-index:2;pointer-events:none}
 .fticks span.th{transform:translateX(-50%)}
 .mini[disabled]{opacity:.45}
+
+/* 帯をタップしたときの吹き出し */
+.ft[data-busy]{cursor:pointer}
+.ft[data-busy]::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.ftip{position:absolute;bottom:calc(100% + 8px);transform:translate(-50%,4px) scale(.94);opacity:0;z-index:5;pointer-events:none;
+  display:flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;white-space:nowrap;
+  transition:opacity .18s ease,transform .26s cubic-bezier(.22,1,.36,1)}
+.ftip em{font-style:normal;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.ftip.busy{background:var(--grad,rgb(var(--acc)))}
+.ftip.show{opacity:1;transform:translate(-50%,0) scale(1)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -2958,7 +2968,8 @@ function eqChart(lists, best, a) {
     l.spans.slice().sort((p, q) => p[0] - q[0]).forEach(([x, y]) => { if (x > c0) busy.push([c0, x]); c0 = Math.max(c0, y); });
     if (c0 < WIN) busy.push([c0, WIN]);
     const bars = busy.filter(([x, y]) => y - x > 0).map(([x, y]) => `<b style="left:${(x / WIN * 100).toFixed(2)}%;width:${((y - x) / WIN * 100).toFixed(2)}%"></b>`).join('');
-    return `<div data-mk="fr-${l.id}" class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
+    const segs = busy.filter(([x, y]) => y - x > 0).map(([x, y]) => `${x}-${y}`).join(';');
+    return `<div data-mk="fr-${l.id}" class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft" data-busy="${segs}" data-a="${a}" data-nm="${esc(nm)}">${bars}</span></div>`;
   }).join('');
   const s0 = best.s / WIN * 100, w = (best.e - best.s) / WIN * 100;
   // 目盛りは「いま」と、色の枠（みんな空いてる時間）の始まりと終わりだけ。上の大きい時刻と同じ数字が枠の下に出る
@@ -2975,6 +2986,31 @@ function eqChart(lists, best, a) {
   return `<div class="fchart"><div class="fgrid"><span data-mk="band" class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}${hlines}</div>
     <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${hlabels}${ticks}</span></div></div>`;
 }
+/* 表の帯をタップすると、その時間が吹き出しで出る（予定あり／空いてる）。2.5秒で消える */
+document.addEventListener('click', (e) => {
+  const ft = e.target.closest && e.target.closest('.ft[data-busy]');
+  document.querySelectorAll('.ftip').forEach((t) => { if (!ft || t.parentNode !== ft) { t.classList.remove('show'); setTimeout(() => t.remove(), 200); } });
+  if (!ft) return;
+  const r = ft.getBoundingClientRect(), a = Number(ft.dataset.a);
+  const m = Math.max(0, Math.min(WIN, (e.clientX - r.left) / r.width * WIN));
+  const busy = (ft.dataset.busy || '').split(';').filter(Boolean).map((p) => p.split('-').map(Number));
+  let seg = busy.find(([x, y]) => x <= m && m <= y), kind = '予定あり';
+  if (!seg) {
+    // 空いているところ：前後の予定のあいだ
+    const prev = busy.filter(([, y]) => y <= m).map(([, y]) => y), next = busy.filter(([x]) => x >= m).map(([x]) => x);
+    seg = [prev.length ? Math.max(...prev) : 0, next.length ? Math.min(...next) : WIN]; kind = '空いてる';
+  }
+  const [x, y] = seg;
+  const txt = `${x <= 0 ? 'いま' : tLabel(a + x)}–${y >= WIN ? '' : tLabel(a + y)}`;
+  let tip = ft.querySelector('.ftip');
+  if (!tip) { tip = document.createElement('span'); tip.className = 'ftip'; ft.appendChild(tip); }
+  tip.innerHTML = `<em>${txt.replace(/–$/, '〜')}</em>${kind}`;
+  tip.classList.toggle('busy', kind === '予定あり');
+  const mid = Math.max(8, Math.min(92, (x + y) / 2 / WIN * 100));
+  tip.style.left = mid + '%';
+  requestAnimationFrame(() => tip.classList.add('show'));
+  clearTimeout(tip._t); tip._t = setTimeout(() => { tip.classList.remove('show'); setTimeout(() => tip.remove(), 200); }, 2500);
+});
 /* なかまを開いたとき：点が順番にポンと出て、空き時間の黄色が左から伸びる */
 function friendsEnter() {
   try { localStorage.setItem('dotplan:hint:friends', String(introCount() + 1)); } catch (e) {}
