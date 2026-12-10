@@ -935,6 +935,8 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .invrow b{font-size:22px;font-weight:500;min-width:72px;text-align:center;display:inline-block}
 .stp{width:40px;height:40px;border-radius:20px;background:var(--soft);font-size:20px;line-height:1}
 .invgo{width:100%;height:54px;border-radius:27px;font-size:16px;background:var(--grad,var(--acc));margin-top:4px}
+.invw{padding:10px 4px 4px}
+.invw .wpair{gap:14px}.invw .wpair>div{flex:none}.invw .wt{padding-top:106px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -2447,6 +2449,20 @@ function setWheel(w, val, smooth) {
   mc.scrollTo({ top: Math.round((m % 60) / MSTEP) % 12 * WH, behavior: smooth ? 'smooth' : 'auto' });
 }
 function settle(c) {
+  if (st.sheet && st.sheet.inv) {
+    // 誘う：はじめを動かしたら長さを保っておわりもついてくる。おわりははじめより後
+    const w = c.closest('.wheel'), f = w.dataset.field, v = st.sheet.inv, m = toMin(wheelValue(w));
+    if (v[f] === m) return;
+    if (f === 's') {
+      const len = v.e - v.s; v.s = m;
+      const ne = Math.min(m + len, 1439);
+      if (ne !== v.e) { v.e = ne; const ew = document.querySelector('#sheet .wheel[data-field="e"]'); if (ew) setWheel(ew, minToT(ne), true); }
+    } else {
+      v.e = m;
+      if (v.e <= v.s) { v.e = Math.min(v.s + 30, 1439); setWheel(w, minToT(v.e), true); }
+    }
+    invPaint(); return;
+  }
   if (!st.sheet || !st.sheet.d) return;
   const w = c.closest('.wheel'), f = w.dataset.field, d = st.sheet.d;
   const v = wheelValue(w);
@@ -2801,18 +2817,20 @@ const INV_TPL = [
 const invText = (v) => INV_TPL[v.tpl](tLabel(v.s));
 function openInvite(who, s0, e0) {
   const g = grp();
-  st.sheet = { inv: { who, all: g.members.slice(), s: s0, e: Math.max(e0, s0 + 15), tpl: 0, typed: false } };
+  const r5 = (m) => Math.min(1435, Math.round(m / 5) * 5);
+  st.sheet = { inv: { who, all: g.members.slice(), s: r5(s0), e: r5(Math.max(e0, s0 + 15)), tpl: 0, typed: false } };
   const v = st.sheet.inv;
-  const step = (k, lbl) => `<div class="invrow"><span class="il">${lbl}</span><button class="stp" data-action="invAdj" data-k="${k}" data-d="-15" aria-label="${lbl}を15分はやく">−</button><b class="num" id="inv-${k}">${tLabel(v[k])}</b><button class="stp" data-action="invAdj" data-k="${k}" data-d="15" aria-label="${lbl}を15分おそく">＋</button></div>`;
+  const step0 = (k, lbl) => `<div class="invrow"><span class="il">${lbl}</span><button class="stp" data-action="invAdj" data-k="${k}" data-d="-15" aria-label="${lbl}を15分はやく">−</button><b class="num" id="inv-${k}">${tLabel(v[k])}</b><button class="stp" data-action="invAdj" data-k="${k}" data-d="15" aria-label="${lbl}を15分おそく">＋</button></div>`;
   $('#sheet').innerHTML = `
     <div class="sh-head"><button class="iconbtn" data-action="closeSheet" aria-label="閉じる">${IC.close}</button><h2>誘う</h2><span style="width:40px"></span></div>
     <div class="scroll sh-body inv">
       <div class="ftask">${v.all.map((id) => `<button class="chip" data-action="invWho" data-id="${id}" aria-pressed="${who.includes(id)}">${esc(PEOPLE[id])}</button>`).join('')}</div>
-      <div class="invcard">${step('s', 'はじめ')}${step('e', 'おわり')}</div>
+      <div class="invcard invw"><div class="wpair"><div><div class="wl">はじめ</div>${wheel('s', minToT(v.s))}</div><div class="wt">–</div><div><div class="wl">おわり</div>${wheel('e', minToT(v.e))}</div></div></div>
       <div class="ftask">${INV_TPL.map((f, i) => `<button class="chip" data-action="invTpl" data-i="${i}" aria-pressed="${i === v.tpl}">${['作業', '通話', 'ごはん', 'ゆるく'][i]}</button>`).join('')}</div>
       <div class="invcard"><textarea id="invMsg" rows="2" maxlength="80" aria-label="送るひとこと">${esc(invText(v))}</textarea></div>
       <button class="save invgo" data-action="invSend">送る</button>
     </div>`;
+  initWheels();
   const ta = $('#invMsg'); ta.addEventListener('input', () => { v.typed = true; });
   const el = $('#sheet'); requestAnimationFrame(() => el.classList.add('open'));
 }
