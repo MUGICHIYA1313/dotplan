@@ -937,6 +937,21 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .invgo{width:100%;height:54px;border-radius:27px;font-size:16px;background:var(--grad,var(--acc));margin-top:4px}
 .invw{padding:10px 4px 4px}
 .invw .wpair{gap:14px}.invw .wpair>div{flex:none}.invw .wt{padding-top:106px}
+
+/* 集まれる時間の枠：黒い線をやめて、テーマ色をうすく敷くだけに（帯とぶつかって見えないように） */
+.fband{box-shadow:none;background:rgba(var(--acc),.13);border-radius:12px;top:-8px;bottom:-8px}
+
+.fticks span.t0{transform:none}
+.fticks span.fbt{color:rgb(var(--acc));font-weight:600}
+.fticks span{line-height:14px;top:0}
+.fticks span.fbt:not(.t0):not(.tr){transform:translateX(-50%)}
+.fticks span.tr{transform:translateX(-100%)}
+.fticks span:first-child:not(.t0){transform:translateX(-50%)}
+
+/* 1時間ごとの目盛り */
+.fhl{position:absolute;top:-2px;bottom:-2px;width:1px;margin-left:-.5px;background:rgba(20,20,30,.09);z-index:2;pointer-events:none}
+.fticks span.th{transform:translateX(-50%)}
+.mini[disabled]{opacity:.45}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -2619,7 +2634,7 @@ const GROUPS = [
 const SIM = {
   ken:   { busy: [[-200, 70]] },
   mio:   { busy: [[-90, -40]], focus: { since: -35 }, decl: { title: 'ゼミのレポート', days: 2, made: -3 } },
-  sota:  { busy: [[150, 260]] },
+  sota:  { busy: [[150, 260]], done: -50, decl: { title: 'ポスターのラフ', days: 4, made: -2 } },
   riku:  { busy: [[-30, 200]] },
   aya:   { busy: [[-240, 110]] },
   aite:  { busy: [[-300, 45]] },
@@ -2653,6 +2668,20 @@ const anchor = () => Math.floor(nowMin() / 10) * 10;
 const tLabel = (m) => minToT(((Math.round(m) % 1440) + 1440) % 1440);
 const grp = () => GROUPS.find((g) => g.id === so.group) || GROUPS[0];
 
+/* つつく・がんばれは「相手の1回の作業につき1回まで」。おつかれは作業を終えてから3時間だけ */
+const OTSU_H = 3;
+const recentDone = (id) => { const d = SIM[id] && SIM[id].done; return d != null && !(SIM[id].focus) && -d <= OTSU_H * 60 ? -d : null; };
+function sessKey(id, kind) {
+  const sm = SIM[id] || {};
+  const sess = sm.focus ? 'f' + sm.focus.since : recentDone(id) != null ? 'd' + sm.done : 'day';
+  return `${kind}:${id}:${todayStr()}:${sess}`;
+}
+const sentAlready = (id, kind) => !!(so.sent && so.sent[sessKey(id, kind)]);
+const doneLbl = (k) => ({ otsu: 'おつかれ済み', poke: 'つついた', gamba: 'がんばれ済み' })[k] || '送りました';
+function cheerBtn(id, kind, label, cls) {
+  const done = sentAlready(id, kind);
+  return `<button class="mini${cls ? ' ' + cls : ''}" data-action="cheer" data-id="${id}" data-k="${kind}" data-t="${label}"${done ? ' disabled aria-disabled="true"' : ''}>${done ? doneLbl(kind) : label}</button>`;
+}
 /* 仲間の「いま」：作業中 / 予定あり（◯時から空く）/ 空いてる（◯時まで） */
 function personState(pid) {
   const s = SIM[pid] || { busy: [] }, a = anchor();
@@ -2660,6 +2689,8 @@ function personState(pid) {
   const cur = s.busy.find(([x, y]) => x <= 0 && 0 < y);
   if (cur) return { k: 'busy', label: '予定あり', sub: `${tLabel(a + cur[1])}から空く`, freeAt: a + cur[1] };
   const nx = s.busy.filter(([x]) => x > 0).sort((p, q) => p[0] - q[0])[0];
+  const rd = recentDone(pid);
+  if (rd != null) return { k: 'free', label: '空いてる', sub: `${rd < 60 ? rd + '分' : Math.floor(rd / 60) + '時間'}前に作業をおえた`, freeAt: a, done: rd };
   return { k: 'free', label: '空いてる', sub: nx ? `${tLabel(a + nx[0])}まで` : 'このあとずっと', freeAt: a };
 }
 /* ---------- 作業中：始めるのは自分、終わるのは自動でゆるやかに ----------
@@ -2745,11 +2776,15 @@ function myState() {
   return { k: 'free', label: '空いてる', sub: nx ? `${nx.time}まで` : 'このあとずっと', freeAt: nm };
 }
 /* 仲間に見せるかどうか。「今日だけ」は翌日に自動で元に戻る */
-function visOf() {
-  const v = Object.assign({ on: true, as: 'busy', span: 'today', until: null }, so.vis || {});
-  if (!v.on && v.span === 'today' && v.until && v.until < todayStr()) { v.on = true; v.until = null; so.vis = v; saveSocial(); }
+/* 見せる・見せないはグループごと（家族には見せる、ゲーム仲間には見せない、など） */
+function visOf(gid) {
+  gid = gid || grp().id;
+  so.visBy = so.visBy || {};
+  const v = Object.assign({ on: true, as: 'busy', span: 'today', until: null }, so.visBy[gid] || so.vis || {});
+  if (!v.on && v.span === 'today' && v.until && v.until < todayStr()) { v.on = true; v.until = null; setVis(v, gid); }
   return v;
 }
+function setVis(v, gid) { so.visBy = so.visBy || {}; so.visBy[gid || grp().id] = v; saveSocial(); }
 const hidden = () => !visOf().on;
 /* 仲間からの見え方 */
 function shownState() {
@@ -2872,7 +2907,7 @@ function vFriends() {
     <div class="drow">${dots}</div>
     ${introCount() <= 5 ? `<div class="legend2" data-mk="lg2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>` : ''}
     ${chatsOn(todayStr()).length ? `<div class="thrs">${chatsOn(todayStr()).slice(-2).reverse().map(threadRow).join('')}</div>` : ''}
-    <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span data-roll="vlab">${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : '仲間に見せる'}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="仲間に見せる" data-action="visToggle"><span></span></button></div>
+    <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span data-roll="vlab">${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : `${esc(grp().name)}に見せる`}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="${esc(grp().name)}に見せる" data-action="visToggle"><span></span></button></div>
     <div class="mine${ph ? '' : ' solo'}"><span data-roll="mine">${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : ''}</span>${focusBtn}</div>
   </div></div>`;
 
@@ -2888,7 +2923,7 @@ ${eqChart(lists, best, a)}</div></div>` : '';
   const theirs = g.members.filter((id) => SIM[id] && SIM[id].decl).map((id) => {
     const d = SIM[id].decl, due = addDays(todayStr(), d.days), made = addDays(todayStr(), d.made);
     return `<div class="dl"><div class="h"><span>${esc(PEOPLE[id])}：${esc(d.title)}</span><span class="left">${leftText(due)}</span></div>${cdDots(made, due)}
-      <div class="btnrow"><button class="mini yel" data-action="cheer" data-id="${id}" data-t="おつかれ">おつかれ</button><button class="mini" data-action="cheer" data-id="${id}" data-t="進んでる？">つつく</button></div></div>`;
+      <div class="btnrow">${recentDone(id) != null ? cheerBtn(id, 'otsu', 'おつかれ', 'yel') : ''}${cheerBtn(id, 'poke', 'つつく')}</div></div>`;
   });
   const mine2 = Object.entries(so.decl).filter(([id]) => { const it = find(id); return it && !it.deleted && !it.done; }).map(([id, d]) => {
     const it = find(id), ch = (so.cheers[id] || []).slice(-3);
@@ -2926,9 +2961,19 @@ function eqChart(lists, best, a) {
     return `<div data-mk="fr-${l.id}" class="fr${best.who.includes(l.id) ? '' : ' out'}"><span class="fn">${esc(nm)}</span><span class="ft">${bars}</span></div>`;
   }).join('');
   const s0 = best.s / WIN * 100, w = (best.e - best.s) / WIN * 100;
-  const ticks = [0, 6].map((h) => `<span style="left:${h / 6 * 100}%">${h ? tLabel(a + h * 60) : 'いま'}</span>`).join('');
-  return `<div class="fchart"><div class="fgrid"><span data-mk="band" class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}</div>
-    <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${ticks}</span></div></div>`;
+  // 目盛りは「いま」と、色の枠（みんな空いてる時間）の始まりと終わりだけ。上の大きい時刻と同じ数字が枠の下に出る
+  const e0 = s0 + w;
+  const ticks = (s0 > 14 ? `<span class="t0" style="left:0">いま</span>` : '')
+    + `<span class="fbt${s0 > 14 ? '' : ' t0'}" style="left:${s0.toFixed(2)}%">${s0 > 14 ? tLabel(a + best.s) : 'いま'}</span>`
+    + (w > 22 ? `<span class="fbt${e0 > 88 ? ' tr' : ''}" style="left:${e0.toFixed(2)}%">${tLabel(a + best.e)}</span>` : '');
+  // 1時間ごとの目盛り：帯の上にうすい縦線、下に「8時」。色のついた時刻や「いま」と近いものは出さない
+  const hrs = []; for (let m = Math.ceil((a + 1) / 60) * 60; m < a + WIN; m += 60) hrs.push(m);
+  const busyPct = [0, s0, ...(w > 22 ? [s0 + w] : [])];
+  const hp = (m) => (m - a) / WIN * 100;
+  const hlines = hrs.map((m) => `<i class="fhl" style="left:calc(var(--nw) + 8px + (100% - var(--nw) - 8px) * ${(hp(m) / 100).toFixed(4)})"></i>`).join('');
+  const hlabels = hrs.filter((m) => busyPct.every((q) => Math.abs(hp(m) - q) > 12)).map((m) => `<span class="th" style="left:${hp(m).toFixed(2)}%">${Math.floor(m / 60) % 24}時</span>`).join('');
+  return `<div class="fchart"><div class="fgrid"><span data-mk="band" class="fband" style="left:calc((100% - var(--nw) - 8px) * ${(s0/100).toFixed(4)});width:calc((100% - var(--nw) - 8px) * ${(w/100).toFixed(4)})"></span>${rows}${hlines}</div>
+    <div class="fax" data-mk="fax"><span class="fn"></span><span class="fticks">${hlabels}${ticks}</span></div></div>`;
 }
 /* なかまを開いたとき：点が順番にポンと出て、空き時間の黄色が左から伸びる */
 function friendsEnter() {
@@ -3038,7 +3083,7 @@ function openVis(keep) {
   $('#sheet').innerHTML = `
     <div class="sh-head"><button class="iconbtn" data-action="closeSheet" aria-label="閉じる">${IC.close}</button><h2>あなたの見え方</h2><span style="width:40px"></span></div>
     <div class="scroll sh-body">
-      <div class="fcard" style="padding:0 16px"><div class="frow"><span class="lab">仲間に見せる</span><button class="sw" role="switch" aria-checked="${v.on}" aria-label="仲間に見せる" data-action="visSet" data-k="on" data-v="${v.on ? '0' : '1'}"><span></span></button></div></div>
+      <div class="fcard" style="padding:0 16px"><div class="frow"><span class="lab">${esc(grp().name)}に見せる</span><button class="sw" role="switch" aria-checked="${v.on}" aria-label="${esc(grp().name)}に見せる" data-action="visSet" data-k="on" data-v="${v.on ? '0' : '1'}"><span></span></button></div></div>
       <div class="vprev fcard"><div><span class="pdot ${mine.k}">自分</span><small>見せているとき</small><b>${mine.label}</b></div><span class="arr">→</span>
         <div><span class="pdot ${off.k} after">自分</span><small>見せないとき</small><b>${off.label}</b></div></div>
       <div class="sec"><span>見せないときの見え方</span></div>
@@ -3061,7 +3106,8 @@ function openPerson(id) {
     <div class="scroll sh-body">
       <div class="fcard" style="padding:0"><div class="me">${pdot(s, PEOPLE[id].slice(0, 2))}<span class="stx"><b>${s.label}</b><span>${esc(s.sub)}</span></span></div></div>
       ${s.k === 'focus' ? `<div class="fcard pad"><p class="note" style="margin:0 0 10px">いま集中しているので、誘うのは終わってからがよさそうです。</p>
-        <button class="mini yel" data-action="cheer" data-id="${id}" data-t="がんばれ">がんばれを送る</button></div>` : ''}
+        ${cheerBtn(id, 'gamba', 'がんばれを送る', 'yel')}</div>` : ''}
+      ${s.done != null ? `<div class="fcard pad"><p class="note" style="margin:0 0 10px">${esc(s.sub)}。おつかれを送れるのは、作業を終えてから${OTSU_H}時間のあいだだけです。</p>${cheerBtn(id, 'otsu', 'おつかれを送る', 'yel')}</div>` : ''}
       ${sim.decl ? `<div class="fcard pad"><div class="ph" style="font-size:12px;color:var(--muted);margin-bottom:6px">宣言中の締切</div><div style="margin-bottom:8px">${esc(sim.decl.title)}　<span style="color:var(--blue)">${leftText(addDays(todayStr(), sim.decl.days))}</span></div>${cdDots(addDays(todayStr(), sim.decl.made), addDays(todayStr(), sim.decl.days))}</div>` : ''}
       <button class="save" style="width:100%;height:52px;border-radius:26px;margin-top:6px" data-action="invite" data-id="${id}" data-s="${at}">${tLabel(at)}から誘う</button>
       <p class="note" style="text-align:center">予定の中身は共有されません。わかるのは「いまの状態」と「いつ空くか」だけです。</p>
@@ -3089,7 +3135,7 @@ const SA = {
     flipSwitch(el, next);
     // ② スイッチが動き終わるころに、画面の中身をなめらかに入れ替える（点の色・人数・時間・帯）
     setTimeout(() => {
-      v.on = next; v.until = v.on ? null : todayStr(); so.vis = v; saveSocial();
+      v.on = next; v.until = v.on ? null : todayStr(); setVis(v);
       morph(() => render(true, false));
       visBusy = false;
     }, 240);
@@ -3101,7 +3147,7 @@ const SA = {
     if (el.classList.contains('sw') && !el._flipped) { el._flipped = true; flipSwitch(el, el.getAttribute('aria-checked') !== 'true'); setTimeout(() => A.visSet(el), 240); return; }
     const v = visOf(); v[el.dataset.k] = el.dataset.v;
     if (el.dataset.k === 'on') { v.on = el.dataset.v === '1'; v.until = v.on ? null : todayStr(); }
-    so.vis = v; saveSocial(); openVis(true); if (!st.sheet || st.sheet.vis) morph(() => render(true, false));
+    setVis(v); openVis(true); if (!st.sheet || st.sheet.vis) morph(() => render(true, false));
     const pv = document.querySelector('#sheet .vprev .pdot.after'); if (pv) pop(pv, .6);
   },
   invite(el) { const s0 = Number(el.dataset.s); closeSheet(); setTimeout(() => openInvite([el.dataset.id], s0, s0 + 90), 260); },
@@ -3133,9 +3179,12 @@ const SA = {
     demoReply(who[0], '行ける！', 2600, () => addEventAt(title, s0, e0));
   },
   cheer(el) {
-    const id = el.dataset.id;
-    toast(`${PEOPLE[id]}に「${el.dataset.t}」を送りました`);
-    if (st.sheet && st.sheet.person) closeSheet();
+    const id = el.dataset.id, kind = el.dataset.k || 'poke';
+    if (sentAlready(id, kind)) { toast(kind === 'otsu' ? 'おつかれは送ってあります' : 'この作業ではもう送ってあります'); return; }
+    so.sent = so.sent || {}; so.sent[sessKey(id, kind)] = Date.now(); saveSocial();
+    el.disabled = true; el.textContent = doneLbl(kind); pop(el, .9);
+    toast(`${PEOPLE[id]}に「${({ otsu: 'おつかれ', gamba: 'がんばれ', poke: '進んでる？' })[kind]}」を送りました`);
+    if (st.sheet && st.sheet.person) closeSheet(); else if (!st.sheet) render(true, false);
   },
   focusStart() { st.sheet = null; openFocus(); },
   fpick(el) {
