@@ -925,10 +925,28 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 /* 説明はアイコンのすぐ下、真ん中に。作業のボタンはカードの一番下 */
 .drow+.legend2{justify-content:center;padding:2px 16px 14px}
 .mine.solo{box-shadow:none;padding-top:4px;padding-bottom:16px}
+
+/* 誘うシート */
+.inv{display:flex;flex-direction:column;gap:14px}
+.invcard{background:var(--card,#fff);border-radius:18px;padding:6px 16px;box-shadow:var(--raise-s,0 1px 3px rgba(0,0,0,.06))}
+.invrow{display:flex;align-items:center;gap:12px;height:56px}
+.invrow+.invrow{box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
+.invrow .il{flex:1;color:var(--muted);font-size:14px}
+.invrow b{font-size:22px;font-weight:500;min-width:72px;text-align:center;display:inline-block}
+.stp{width:40px;height:40px;border-radius:20px;background:var(--soft);font-size:20px;line-height:1}
+.invgo{width:100%;height:54px;border-radius:27px;font-size:16px;background:var(--grad,var(--acc));margin-top:4px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="DOTPLAN">
+<meta property="og:description" content="タスクと予定をまとめて管理する自分用アプリ">
+<meta property="og:url" content="https://mugichiya1313.github.io/dotplan/">
+<meta property="og:image" content="https://mugichiya1313.github.io/dotplan/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <div id="app">
@@ -2773,6 +2791,38 @@ function daysLeft(due) { return Math.round((parse(due) - parse(todayStr())) / 86
 function leftText(due) { const d = daysLeft(due); return d < 0 ? `${-d}日すぎた` : d === 0 ? '今日まで' : `あと${d}日`; }
 const nameOf = (id) => id === 'me' ? 'あなた' : (PEOPLE[id] || id);
 /* デモの返事（本物の同期はないので、少し待って仲間が答える） */
+/* ---------- 誘う：だれに・いつ・なんて言うかを決めてから送る ---------- */
+const INV_TPL = [
+  (t) => `${t}から作業いっしょにやらない？`,
+  (t) => `${t}から通話しない？`,
+  (t) => `${t}からごはん行かない？`,
+  (t) => `${t}から空いてたら話そ`,
+];
+const invText = (v) => INV_TPL[v.tpl](tLabel(v.s));
+function openInvite(who, s0, e0) {
+  const g = grp();
+  st.sheet = { inv: { who, all: g.members.slice(), s: s0, e: Math.max(e0, s0 + 15), tpl: 0, typed: false } };
+  const v = st.sheet.inv;
+  const step = (k, lbl) => `<div class="invrow"><span class="il">${lbl}</span><button class="stp" data-action="invAdj" data-k="${k}" data-d="-15" aria-label="${lbl}を15分はやく">−</button><b class="num" id="inv-${k}">${tLabel(v[k])}</b><button class="stp" data-action="invAdj" data-k="${k}" data-d="15" aria-label="${lbl}を15分おそく">＋</button></div>`;
+  $('#sheet').innerHTML = `
+    <div class="sh-head"><button class="iconbtn" data-action="closeSheet" aria-label="閉じる">${IC.close}</button><h2>誘う</h2><span style="width:40px"></span></div>
+    <div class="scroll sh-body inv">
+      <div class="ftask">${v.all.map((id) => `<button class="chip" data-action="invWho" data-id="${id}" aria-pressed="${who.includes(id)}">${esc(PEOPLE[id])}</button>`).join('')}</div>
+      <div class="invcard">${step('s', 'はじめ')}${step('e', 'おわり')}</div>
+      <div class="ftask">${INV_TPL.map((f, i) => `<button class="chip" data-action="invTpl" data-i="${i}" aria-pressed="${i === v.tpl}">${['作業', '通話', 'ごはん', 'ゆるく'][i]}</button>`).join('')}</div>
+      <div class="invcard"><textarea id="invMsg" rows="2" maxlength="80" aria-label="送るひとこと">${esc(invText(v))}</textarea></div>
+      <button class="save invgo" data-action="invSend">送る</button>
+    </div>`;
+  const ta = $('#invMsg'); ta.addEventListener('input', () => { v.typed = true; });
+  const el = $('#sheet'); requestAnimationFrame(() => el.classList.add('open'));
+}
+function invPaint(force) {
+  const v = st.sheet && st.sheet.inv; if (!v) return;
+  ['s', 'e'].forEach((k) => { const b = $('#inv-' + k); if (b && b.textContent !== tLabel(v[k])) { b.textContent = tLabel(v[k]); anim(b, [{ transform: 'translateY(6px)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: QUINT }); } });
+  const ta = $('#invMsg');
+  if (ta && (force || !v.typed)) { ta.value = invText(v); if (force) v.typed = false; }
+}
+
 function demoReply(who, text, after, fn) {
   setTimeout(() => { toast(`${PEOPLE[who] || who}：「${text}」`, fn ? '予定に入れる' : null, fn); }, after);
 }
@@ -3037,16 +3087,33 @@ const SA = {
     so.vis = v; saveSocial(); openVis(true); if (!st.sheet || st.sheet.vis) morph(() => render(true, false));
     const pv = document.querySelector('#sheet .vprev .pdot.after'); if (pv) pop(pv, .6);
   },
-  invite(el) {
-    const id = el.dataset.id, s = Number(el.dataset.s);
-    closeSheet();
-    toast(`${PEOPLE[id]}に「${tLabel(s)}からどう？」を送りました`);
-    demoReply(id, 'いいよ、その時間なら！', 2600, () => addEventAt(`${PEOPLE[id]}と`, s, s + 90));
+  invite(el) { const s0 = Number(el.dataset.s); closeSheet(); setTimeout(() => openInvite([el.dataset.id], s0, s0 + 90), 260); },
+  inviteAll(el) { openInvite(el.dataset.who.split(','), Number(el.dataset.s), Number(el.dataset.e)); },
+  invWho(el) {
+    const v = st.sheet.inv, id = el.dataset.id, on = v.who.includes(id);
+    if (on && v.who.length === 1) { pop(el, .9); return; }
+    v.who = on ? v.who.filter((w) => w !== id) : [...v.who, id];
+    el.setAttribute('aria-pressed', String(!on)); pop(el, .9); invPaint();
   },
-  inviteAll(el) {
-    const who = el.dataset.who.split(','), s = Number(el.dataset.s), e = Number(el.dataset.e);
-    toast(`${who.map((w) => PEOPLE[w]).join('・')}に「${tLabel(s)}からやらない？」を送りました`);
-    demoReply(who[0], '行ける！', 2600, () => addEventAt(`${grp().name}と`, s, e));
+  invAdj(el) {
+    const v = st.sheet.inv, k = el.dataset.k, d = Number(el.dataset.d);
+    if (k === 's') { v.s = Math.max(0, Math.min(v.s + d, v.e - 15)); }
+    else { v.e = Math.max(v.s + 15, Math.min(v.e + d, 1439)); }
+    pop(el, .85); invPaint();
+  },
+  invTpl(el) {
+    const v = st.sheet.inv; v.tpl = Number(el.dataset.i);
+    document.querySelectorAll('#sheet [data-action="invTpl"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+    pop(el, .9); invPaint(true);
+  },
+  invSend() {
+    const v = st.sheet && st.sheet.inv; if (!v) return;
+    const msg = ($('#invMsg') && $('#invMsg').value.trim()) || invText(v);
+    const who = v.who.slice(), s0 = v.s, e0 = v.e;
+    closeSheet();
+    toast(`${who.map((w) => PEOPLE[w]).join('・')}に「${msg.slice(0, 18)}${msg.length > 18 ? '…' : ''}」を送りました`);
+    const title = who.length > 1 ? `${grp().name}と` : `${PEOPLE[who[0]]}と`;
+    demoReply(who[0], '行ける！', 2600, () => addEventAt(title, s0, e0));
   },
   cheer(el) {
     const id = el.dataset.id;
