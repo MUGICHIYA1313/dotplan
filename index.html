@@ -2820,8 +2820,6 @@ function bestWindow(lists) {
   let best = null;
   const a = anchor();
   for (let t = 0; t <= WIN - 60; t += 10) {
-    const clock = ((a + t) % 1440 + 1440) % 1440;
-    if (clock >= 60 && clock < 420) continue; // 深夜1時〜朝7時は誘わない
     const who = lists.filter((l) => l.spans.some(([x, y]) => x <= t && t + 60 <= y)).map((l) => l.id);
     if (!best || who.length > best.who.length) {
       let e = t + 60;
@@ -2916,7 +2914,7 @@ function vFriends() {
   const people = `<div class="in"><div class="list" data-mkh="people">
     <div class="drow">${dots}</div>
     ${introCount() <= 5 ? `<div class="legend2" data-mk="lg2"><span><i class="lg free"></i>空いてる</span><span><i class="lg busy"></i>予定あり</span><span><i class="lg focus"></i>作業中</span>${hidden() && visOf().as === 'away' ? '<span><i class="lg away"></i>おやすみ中</span>' : ''}</div>` : ''}
-    ${chatsOn(todayStr()).length ? `<div class="thrs">${chatsOn(todayStr()).slice(-2).reverse().map(threadRow).join('')}</div>` : ''}
+    ${grpChats().length ? `<div class="thrs">${grpChats().slice(-2).reverse().map(threadRow).join('')}</div>` : ''}
     <div class="visrow"><button class="vlab" data-action="openVis">${IC.eye}<span data-roll="vlab">${hidden() ? (visOf().span === 'today' ? '今日は見せていません' : '見せていません') : `${esc(grp().name)}に見せる`}</span>${IC.rightS}</button><button class="sw" role="switch" aria-checked="${!hidden()}" aria-label="${esc(grp().name)}に見せる" data-action="visToggle"><span></span></button></div>
     <div class="mine${ph ? '' : ' solo'}"><span data-roll="mine">${ph ? `<b class="mst">${esc(mine.label)}</b><small data-odo="focus">${esc(mine.sub)}</small>` : ''}</span>${focusBtn}</div>
   </div></div>`;
@@ -2975,7 +2973,7 @@ function eqChart(lists, best, a) {
   // 目盛りは「いま」と、色の枠（みんな空いてる時間）の始まりと終わりだけ。上の大きい時刻と同じ数字が枠の下に出る
   const e0 = s0 + w;
   const ticks = (s0 > 14 ? `<span class="t0" style="left:0">いま</span>` : '')
-    + `<span class="fbt${s0 > 14 ? '' : ' t0'}" style="left:${s0.toFixed(2)}%">${s0 > 14 ? tLabel(a + best.s) : 'いま'}</span>`
+    + (s0 < 3 ? `<span class="fbt t0" style="left:0">いま</span>` : `<span class="fbt${s0 < 8 ? ' t0' : ''}" style="left:${s0.toFixed(2)}%">${tLabel(a + best.s)}</span>`)
     + (w > 22 ? `<span class="fbt${e0 > 88 ? ' tr' : ''}" style="left:${e0.toFixed(2)}%">${tLabel(a + best.e)}</span>` : '');
   // 1時間ごとの目盛り：帯の上にうすい縦線、下に「8時」。色のついた時刻や「いま」と近いものは出さない
   const hrs = []; for (let m = Math.ceil((a + 1) / 60) * 60; m < a + WIN; m += 60) hrs.push(m);
@@ -3033,6 +3031,8 @@ function friendsEnter() {
    ・日付が変わると閉じて、カレンダーで読み返せる
    ========================================================= */
 const REPLIES = ['いいね👍', 'おつかれ〜', 'えらい！', 'こっちも今から始める✍️', '終わったら一緒にやろ', 'ファイト🔥', 'それ締切いつだっけ？', 'あとちょい！'];
+/* なかまの画面では、いま開いているグループの話だけ出す（ほかのグループの人の声が混ざらないように） */
+const grpChats = () => chatsOn(todayStr()).filter((x) => (x.group || 'game') === grp().id);
 function chatsOn(d) { return ((so.chats || {})[d] || []).filter((x) => x.msgs.length); }
 function findThread(id) {
   for (const d of Object.keys(so.chats || {})) { const th = so.chats[d].find((x) => x.id === id); if (th) return { th, d }; }
@@ -3040,7 +3040,7 @@ function findThread(id) {
 }
 function newThread(taskId, title) {
   const d = todayStr(); so.chats = so.chats || {};
-  const th = { id: uid(), taskId, title, msgs: [], seen: 0, at: Date.now() };
+  const th = { id: uid(), taskId, title, msgs: [], seen: 0, at: Date.now(), group: so.group };
   (so.chats[d] = so.chats[d] || []).push(th); saveSocial();
   return th;
 }
