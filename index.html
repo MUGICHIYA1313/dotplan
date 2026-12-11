@@ -962,6 +962,31 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .ftip em{font-style:normal;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .ftip.busy{background:var(--grad,rgb(var(--acc)))}
 .ftip.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* はじめての使い方 */
+#intro{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;opacity:0;transform:scale(1.02);transition:opacity .3s ease,transform .4s cubic-bezier(.22,1,.36,1);padding-top:env(safe-area-inset-top)}
+#intro.show{opacity:1;transform:none}
+.intro-skip{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:18px;padding:8px 12px;font-size:14px;color:var(--muted);z-index:2}
+.intro-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.intro-track::-webkit-scrollbar{display:none}
+.intro-card{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 34px 0;text-align:center}
+.intro-card h2{font-size:24px;font-weight:600;margin:34px 0 12px;letter-spacing:.01em}
+.intro-card p{font-size:15px;line-height:1.8;color:var(--muted);margin:0;text-wrap:balance;word-break:auto-phrase}
+.intro-foot{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 24px calc(env(safe-area-inset-bottom) + 24px)}
+.intro-dots{display:flex;gap:8px}.intro-dots i{width:7px;height:7px;border-radius:4px;background:rgba(0,0,0,.15);transition:width .3s cubic-bezier(.22,1,.36,1),background .3s}
+.intro-dots i.on{width:22px;background:rgb(var(--acc))}
+.intro-next{width:100%;max-width:420px;height:54px;border-radius:27px;color:#fff;font-size:16px;background:var(--grad,rgb(var(--acc)))}
+.iv{width:240px;height:200px;display:flex;align-items:center;justify-content:center}
+.iv-logo svg{width:170px;height:170px;border-radius:40px;background:#fff;box-shadow:var(--raise,0 10px 30px rgba(30,36,112,.15))}
+.iv-bar>div{width:240px;padding:16px;border-radius:20px;background:#141414;color:#fff;text-align:left;font-size:12px}
+.iv-bar i{display:block;position:relative;height:10px;margin-top:14px;border-radius:5px;background:#333}
+.iv-bar b{position:absolute;left:0;top:0;bottom:0;width:55%;border-radius:5px;background:#6B6B6F}
+.iv-bar u{position:absolute;left:55%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgb(var(--acc))}
+.iv-add{flex-direction:column;gap:10px}
+.iv-add>div{width:240px;border-radius:14px;background:#fff;box-shadow:var(--raise-s,0 2px 8px rgba(0,0,0,.06));padding:12px 14px;font-size:14px;text-align:left}
+.ia-out{display:flex;gap:8px}.ia-out span{padding:3px 10px;border-radius:10px;background:rgba(var(--acc),.12);color:rgb(var(--acc));font-size:12px}
+.ia-row{display:flex;align-items:center;gap:10px}.ia-row i{width:18px;height:18px;border-radius:50%;border:2px solid #141414}.ia-row span{flex:1}.ia-row em{font-style:normal;font-size:12px;color:rgb(var(--acc))}
+.iv-fr{gap:16px}.iv-fr .pdot{width:62px;height:62px;font-size:14px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -1032,7 +1057,7 @@ const IC = {
   out: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',
   inn: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',
   trash: '<svg class="ic" viewBox="0 0 24 24"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/></svg>',
-  gear: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  gear: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   repeat: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>',
   pinI: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></svg>',
   eye: '<svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -1521,6 +1546,7 @@ function vSettings() {
   const cnt = live().length;
   return `<header class="top"><h1>設定</h1><button class="iconbtn" data-action="tab" data-view="today" aria-label="閉じる">${IC.close}</button></header>
   <main class="scroll">
+    <div class="in"><div class="list"><button class="textbtn" data-action="showIntro">${IC.rightS}DOTPLANの使い方を見る</button></div></div>
     ${standalone ? '' : `<div class="in"><div class="sec"><span>ホーム画面に追加</span></div><div class="list pad" style="font-size:14px;line-height:1.7">Safari の共有ボタン →「ホーム画面に追加」で、アプリとして全画面で使えます。</div></div>`}
     <div class="in"><div class="sec"><span>テーマカラー</span><span>「いま」の色</span></div><div class="list pad"><div class="accs">${ACCENTS.map(([k, n, rgb]) => `<button class="acc" data-action="setAccent" data-v="${k}" aria-pressed="${accentKey() === k}" aria-label="${n}" style="--c:${rgb}${k === 'grad' ? ';--sw:linear-gradient(135deg,#2F6BFF,#8A4DFF)' : ''}"><i></i><span>${n}</span></button>`).join('')}</div></div></div>
     <div class="in"><div class="sec"><span>文字の見た目</span><span>iPhoneに入っている書体</span></div><div class="list">${TYPES.map(([k, n, d]) => `<button class="textbtn typ" data-action="setType" data-v="${k}" aria-pressed="${typeKey() === k}"><span class="tyn ty-${k}">${n}</span><span class="tyd">${d}</span></button>`).join('')}</div></div>
@@ -3287,8 +3313,42 @@ const SA = {
 };
 Object.assign(A, SA);
 
+/* ---------- はじめての人向けの使い方（最初の1回だけ。設定からもう一度見られる） ---------- */
+const INTRO = [
+  { v: '<div class="iv iv-logo"><svg viewBox="0 0 1024 1024"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6BFF"/><stop offset=".5" stop-color="#5B5CF6"/><stop offset="1" stop-color="#8A4DFF"/></linearGradient></defs><path d="M330 250 H470 A262 262 0 0 1 470 774 H330" fill="none" stroke="url(#ig)" stroke-width="120" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="512" r="62" fill="#141414"/></svg></div>',
+    t: 'DOTPLANへようこそ', d: '予定とやることを、ひとつに。<br>自分の1日と仲間の「いま」が<br>ひと目でわかります。' },
+  { v: '<div class="iv iv-bar"><div><span>いま 13:15</span><i><b></b><u></u></i></div></div>',
+    t: '上のバーは今日の1日', d: '左が0時、右が24時。白い点が「いま」です。<br>その下に、今日の予定とやることが並びます。' },
+  { v: '<div class="iv iv-add"><div class="ia-in">明日15時 歯医者</div><div class="ia-out"><span>12/12（土）</span><span>15:00</span></div><div class="ia-row"><i></i><span>レポート</span><em>完了 →</em></div></div>',
+    t: '＋で追加、スワイプで完了', d: '「明日15時 歯医者」のように書くだけで、日にちと時間を読み取ります。<br>やることは右にスワイプで完了、左で明日へ。' },
+  { v: '<div class="iv iv-fr"><span class="pdot free">自分</span><span class="pdot busy">けん</span><span class="pdot focus">みお</span></div>',
+    t: 'なかまと、ゆるくつながる', d: '予定の中身は見せずに「空いてる・予定あり・作業中」だけを共有。<br>みんなが空いてる時間に、そのまま誘えます。' },
+];
+function showIntro() {
+  const old = $('#intro'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'DOTPLANの使い方');
+  el.innerHTML = `<button class="intro-skip" data-intro="skip">スキップ</button>
+    <div class="intro-track">${INTRO.map((c) => `<section class="intro-card">${c.v}<h2>${c.t}</h2><p>${c.d}</p></section>`).join('')}</div>
+    <div class="intro-foot"><div class="intro-dots">${INTRO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><button class="intro-next" data-intro="next">次へ</button></div>`;
+  document.body.appendChild(el);
+  const tr = el.querySelector('.intro-track'), dots = [...el.querySelectorAll('.intro-dots i')], nx = el.querySelector('.intro-next');
+  const idx = () => Math.round(tr.scrollLeft / tr.clientWidth);
+  const paint = () => { const i = idx(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); nx.textContent = i === INTRO.length - 1 ? 'はじめる' : '次へ'; };
+  tr.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+  const close = () => { try { localStorage.setItem('dotplan:intro', '1'); } catch (e) {} el.classList.remove('show'); setTimeout(() => el.remove(), 320); };
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-intro]'); if (!b) return;
+    if (b.dataset.intro === 'skip') return close();
+    const i = idx(); if (i >= INTRO.length - 1) return close();
+    tr.scrollTo({ left: (i + 1) * tr.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
+  });
+  requestAnimationFrame(() => el.classList.add('show'));
+}
+A.showIntro = () => showIntro();
+
 /* ---------- 起動 ---------- */
 render();
+try { if (!localStorage.getItem('dotplan:intro')) setTimeout(showIntro, 350); } catch (e) {}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
