@@ -987,6 +987,19 @@ html[data-acc="grad"] .ft b,html[data-acc="grad"] .hev{background-size:100% 100%
 .ia-out{display:flex;gap:8px}.ia-out span{padding:3px 10px;border-radius:10px;background:rgba(var(--acc),.12);color:rgb(var(--acc));font-size:12px}
 .ia-row{display:flex;align-items:center;gap:10px}.ia-row i{width:18px;height:18px;border-radius:50%;border:2px solid #141414}.ia-row span{flex:1}.ia-row em{font-style:normal;font-size:12px;color:rgb(var(--acc))}
 .iv-fr{gap:16px}.iv-fr .pdot{width:62px;height:62px;font-size:14px}
+
+.iv-fr>div{display:flex;flex-direction:column;align-items:center;gap:8px}.iv-fr small{font-size:12px;color:var(--muted)}
+.iv-meet>div{width:250px;border-radius:18px;background:#fff;box-shadow:var(--raise-s,0 2px 8px rgba(0,0,0,.06));padding:14px 16px}
+.im-top{display:flex;align-items:center;justify-content:space-between}.im-top b{font-size:22px;font-weight:400}.im-top span{padding:6px 14px;border-radius:16px;color:#fff;font-size:13px;background:var(--grad,rgb(var(--acc)))}
+.im-ch{position:relative;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.im-ch p{position:relative;height:9px;margin:0;border-radius:5px;background:#F1F2F7}
+.im-ch u{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--grad,rgb(var(--acc)))}
+.im-band{position:absolute;left:56%;right:0;top:-5px;bottom:-5px;border-radius:8px;background:rgba(var(--acc),.14)}
+.iv-work{flex-direction:column;gap:14px}
+.iw-btn{width:230px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:var(--grad,rgb(var(--acc)))}
+.iw-msg{display:flex;align-items:center;gap:10px}.iw-msg .pdot{width:38px;height:38px;font-size:11px}
+.iw-msg p{margin:0;padding:9px 14px;border-radius:16px 16px 16px 4px;background:#fff;box-shadow:var(--raise-s,0 2px 8px rgba(0,0,0,.06));font-size:14px}
+.intro-card p.intro-note{margin-top:14px;font-size:12px;color:var(--muted);opacity:.8}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -3321,14 +3334,18 @@ const INTRO = [
     t: '上のバーは今日の1日', d: '左が0時、右が24時。白い点が「いま」です。<br>その下に、今日の予定とやることが並びます。' },
   { v: '<div class="iv iv-add"><div class="ia-in">明日15時 歯医者</div><div class="ia-out"><span>12/12（土）</span><span>15:00</span></div><div class="ia-row"><i></i><span>レポート</span><em>完了 →</em></div></div>',
     t: '＋で追加、スワイプで完了', d: '「明日15時 歯医者」のように書くだけで、日にちと時間を読み取ります。<br>やることは右にスワイプで完了、左で明日へ。' },
-  { v: '<div class="iv iv-fr"><span class="pdot free">自分</span><span class="pdot busy">けん</span><span class="pdot focus">みお</span></div>',
-    t: 'なかまと、ゆるくつながる', d: '予定の中身は見せずに「空いてる・予定あり・作業中」だけを共有。<br>みんなが空いてる時間に、そのまま誘えます。' },
+  { v: '<div class="iv iv-fr"><div><span class="pdot free">自分</span><small>空いてる</small></div><div><span class="pdot busy">けん</span><small>予定あり</small></div><div><span class="pdot focus">みお</span><small>作業中</small></div></div>',
+    t: 'なかまと、ゆるくつながる', d: '仲間には予定の中身は見せずに、<br>「空いてる・予定あり・作業中」だけが伝わります。<br>見せたくない日は、<br>グループごとにオフにできます。' },
+  { v: '<div class="iv iv-meet"><div><div class="im-top"><b>18:00–20:30</b><span>誘う</span></div><div class="im-ch"><i class="im-band"></i><p><u style="left:0;width:30%"></u></p><p></p><p><u style="left:12%;width:40%"></u></p></div></div></div>',
+    t: 'みんなが空いてる時間に誘う', d: '全員が空いてる時間が、色の枠で出ます。<br>帯をタップすると、その人の時間が見られます。<br>「誘う」で、時間とひとことを決めて送れます。' },
+  { v: '<div class="iv iv-work"><div class="iw-btn">作業をはじめる</div><div class="iw-msg"><span class="pdot busy">けん</span><p>がんばれ🔥</p></div></div>',
+    t: '作業中を見せあう', d: '「作業をはじめる」で、仲間に作業中と伝わります。<br>がんばれ・おつかれが届いて、<br>その日の会話はカレンダーに残ります。', n: 'いまの仲間は、お試し用の架空の人です' },
 ];
 function showIntro() {
   const old = $('#intro'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'DOTPLANの使い方');
   el.innerHTML = `<button class="intro-skip" data-intro="skip">スキップ</button>
-    <div class="intro-track">${INTRO.map((c) => `<section class="intro-card">${c.v}<h2>${c.t}</h2><p>${c.d}</p></section>`).join('')}</div>
+    <div class="intro-track">${INTRO.map((c) => `<section class="intro-card">${c.v}<h2>${c.t}</h2><p>${c.d}</p>${c.n ? `<p class="intro-note">${c.n}</p>` : ''}</section>`).join('')}</div>
     <div class="intro-foot"><div class="intro-dots">${INTRO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><button class="intro-next" data-intro="next">次へ</button></div>`;
   document.body.appendChild(el);
   const tr = el.querySelector('.intro-track'), dots = [...el.querySelectorAll('.intro-dots i')], nx = el.querySelector('.intro-next');
